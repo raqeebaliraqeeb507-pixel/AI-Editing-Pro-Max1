@@ -7,12 +7,14 @@ import java.io.File
 import java.io.FileOutputStream
 
 class AIEngineManager(private val context: Context) {
-    fun copyUriToTempFile(uri: Uri): File? = try {
-        val input = context.contentResolver.openInputStream(uri) ?: return null
-        val out = File(context.cacheDir, "in_${System.currentTimeMillis()}.mp4")
-        FileOutputStream(out).use { input.copyTo(it) }
-        out
-    } catch (e: Exception) { null }
+    fun copyUriToTempFile(uri: Uri): File? {
+        return try {
+            val input = context.contentResolver.openInputStream(uri) ?: return null
+            val out = File(context.cacheDir, "in_${System.currentTimeMillis()}.mp4")
+            FileOutputStream(out).use { input.copyTo(it) }
+            out
+        } catch (e: Exception) { null }
+    }
 
     fun processTemplate(inputPath: String, outputPath: String, type: String, onDone: (Boolean, String) -> Unit) {
         val vf = when (type) {
