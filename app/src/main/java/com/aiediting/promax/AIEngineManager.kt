@@ -33,18 +33,18 @@ object TemplateStore {
 
     private fun load120UnseenTemplates() {
         val unseenConcepts = listOf(
-            Triple("🌌 Zero-Gravity Cyber Portal", "Sci-Fi", "PORTAL_ZOOM"),
-            Triple("⚡ Lightning God Thunder Entry", "Action", "THUNDER_FLASH"),
-            Triple("💎 Diamond Hologram 3D Prism", "3D AI", "HOLOGRAM_3D"),
-            Triple("🔥 Phoenix Fire Aura Morph", "Fantasy", "FIRE_AURA"),
-            Triple("🛸 UFO Alien Beam Levitation", "Sci-Fi", "ALIEN_BEAM"),
-            Triple("👑 Royal Mughal Gold Emperor", "Luxury", "ROYAL_GOLD"),
-            Triple("🌊 Underwater Atlantis Glow", "Magic", "ATLANTIS_BLUE"),
-            Triple("❄️ Frozen Ice Queen Crystal", "Magic", "ICE_CRYSTAL"),
-            Triple("🏎️ Hyper-Speed Warp Tunnel", "Velocity", "WARP_SPEED"),
-            Triple("🎭 Anime Samurai Neon Slash", "3D AI", "SAMURAI_NEON"),
-            Triple("🌋 Volcanic Lava Edge Cinema", "Action", "FIRE_AURA"),
-            Triple("🎡 Steering Day-to-Night Spin", "2-Photo", "STEERING_SPIN")
+            Triple("Zero-Gravity Cyber Portal", "Sci-Fi", "PORTAL_ZOOM"),
+            Triple("Lightning God Thunder Entry", "Action", "THUNDER_FLASH"),
+            Triple("Diamond Hologram 3D Prism", "3D AI", "HOLOGRAM_3D"),
+            Triple("Phoenix Fire Aura Morph", "Fantasy", "FIRE_AURA"),
+            Triple("UFO Alien Beam Levitation", "Sci-Fi", "ALIEN_BEAM"),
+            Triple("Royal Mughal Gold Emperor", "Luxury", "ROYAL_GOLD"),
+            Triple("Underwater Atlantis Glow", "Magic", "ATLANTIS_BLUE"),
+            Triple("Frozen Ice Queen Crystal", "Magic", "ICE_CRYSTAL"),
+            Triple("Hyper-Speed Warp Tunnel", "Velocity", "WARP_SPEED"),
+            Triple("Anime Samurai Neon Slash", "3D AI", "SAMURAI_NEON"),
+            Triple("Volcanic Lava Edge Cinema", "Action", "FIRE_AURA"),
+            Triple("Steering Day-to-Night Spin", "2-Photo", "STEERING_SPIN")
         )
         val editions = listOf("Unseen v1", "Viral AI", "First Look", "2026 Pro", "Ultra 8K", "Exclusive", "Next-Gen", "Trending", "Master", "Creator")
         var idx = 1
@@ -57,7 +57,7 @@ object TemplateStore {
         }
     }
 
-    fun addUserTemplate(title: String, creator: String, cat: String, styleCode: String) {
+    fun addUserTemplate(title: String, creator: String, cat: String = "Custom", styleCode: String = "ROYAL_GOLD") {
         publicTemplates.add(0, CreatorTemplate("${System.currentTimeMillis()}", title, creator, cat, styleCode, "Creator"))
     }
 }
@@ -116,7 +116,8 @@ class AIEngineManager(private val context: Context) {
                         client.newCall(Request.Builder().url(url).build()).execute().use { vRes ->
                             vRes.body?.byteStream()?.use { inp -> FileOutputStream(File(out)).use { inp.copyTo(it) } }
                         }
-                        onDone(true, out); return@Thread
+                        onDone(true, out)
+                        return@Thread
                     }
                     runOfflineSpin(img1, img2, out, onDone)
                 }
@@ -173,11 +174,11 @@ class AIEngineManager(private val context: Context) {
         }
         val zoomExpr = if (type == "WARP_SPEED" || type == "PORTAL_ZOOM") "min(zoom+0.0035,1.35)" else "min(zoom+0.002,1.22)"
         val cmd = if (isImage) {
-            "-y -loop 1 -t 4 -i "$inp" -vf "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,zoompan=z='$zoomExpr':d=100:s=1080x1920,$grade,format=yuv420p" -c:v libx264 -preset superfast -crf 18 -b:v 6M "$out""
+            "-y -loop 1 -t 4 -i \"$inp\" -vf \"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,zoompan=z='$zoomExpr':d=100:s=1080x1920,$grade,format=yuv420p\" -c:v libx264 -preset superfast -crf 18 -b:v 6M \"$out\""
         } else if (type == "WARP_SPEED") {
-            "-y -i "$inp" -vf "setpts=0.75*PTS,scale=1080:-2,$grade" -af "atempo=1.25" -c:v libx264 -preset superfast -crf 18 -b:v 6M -c:a aac "$out""
+            "-y -i \"$inp\" -vf \"setpts=2.0*PTS,scale=1080:-2,$grade\" -af \"atempo=0.6\" -c:v libx264 -preset superfast -crf 18 -b:v 6M -c:a aac \"$out\""
         } else {
-            "-y -i "$inp" -vf "scale=1080:-2,$grade" -c:v libx264 -preset superfast -crf 18 -b:v 6M -c:a aac -b:a 192k "$out""
+            "-y -i \"$inp\" -vf \"scale=1080:-2,$grade\" -c:v libx264 -preset superfast -crf 18 -b:v 6M -c:a aac -b:a 192k \"$out\""
         }
         FFmpegKit.executeAsync(cmd) { s -> if (ReturnCode.isSuccess(s.returnCode)) onDone(true, out) else onDone(false, s.failStackTrace ?: "Error") }
     }
