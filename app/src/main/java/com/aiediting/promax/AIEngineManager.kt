@@ -1,6 +1,7 @@
 package com.aiediting.promax
 import android.content.Context
 import android.net.Uri
+import android.os.Environment
 import android.util.Base64
 import com.arthenica.ffmpegkit.FFmpegKit
 import com.arthenica.ffmpegkit.ReturnCode
@@ -14,41 +15,87 @@ import java.io.FileOutputStream
 import java.net.URLEncoder
 import java.util.concurrent.TimeUnit
 
-data class CreatorTemplate(val id: String, val title: String, val creator: String, val styleCode: String, val badge: String)
+data class CreatorTemplate(
+    val id: String,
+    val title: String,
+    val creator: String,
+    val category: String,
+    val styleCode: String,
+    val badge: String
+)
 
 object TemplateStore {
-    val publicTemplates = mutableListOf(
-        CreatorTemplate("0", "Steering Day-to-Night AI", "@ViralPro", "STEERING_SPIN", "Start-End AI"),
-        CreatorTemplate("1", "Hollywood Cinema 4K Look", "@ProStudio", "CINEMA_PRO", "Ultra HD"),
-        CreatorTemplate("2", "3D Pixar Face-Lock Magic", "@AliEdits", "3D_FACE_LOCK", "Cloud AI"),
-        CreatorTemplate("3", "iPhone 120fps Ultra Slow-Mo", "@SlowMaster", "SLOW_MO", "Smooth"),
-        CreatorTemplate("4", "Neon Cyberpunk + Free Beat", "@CyberKing", "CYBER_BEAT", "No Copyright"),
-        CreatorTemplate("5", "Auto-Trim Highlight (10s)", "@QuickCut", "AUTO_TRIM", "Fast Cut")
-    )
-    fun addUserTemplate(title: String, creator: String, styleCode: String) {
-        publicTemplates.add(0, CreatorTemplate("${System.currentTimeMillis()}", title, creator, styleCode, "New"))
+    val publicTemplates = mutableListOf<CreatorTemplate>()
+
+    init {
+        if (publicTemplates.isEmpty()) load120UnseenTemplates()
+    }
+
+    private fun load120UnseenTemplates() {
+        val unseenConcepts = listOf(
+            Triple("🌌 Zero-Gravity Cyber Portal", "Sci-Fi", "PORTAL_ZOOM"),
+            Triple("⚡ Lightning God Thunder Entry", "Action", "THUNDER_FLASH"),
+            Triple("💎 Diamond Hologram 3D Prism", "3D AI", "HOLOGRAM_3D"),
+            Triple("🔥 Phoenix Fire Aura Morph", "Fantasy", "FIRE_AURA"),
+            Triple("🛸 UFO Alien Beam Levitation", "Sci-Fi", "ALIEN_BEAM"),
+            Triple("👑 Royal Mughal Gold Emperor", "Luxury", "ROYAL_GOLD"),
+            Triple("🌊 Underwater Atlantis Glow", "Magic", "ATLANTIS_BLUE"),
+            Triple("❄️ Frozen Ice Queen Crystal", "Magic", "ICE_CRYSTAL"),
+            Triple("🏎️ Hyper-Speed Warp Tunnel", "Velocity", "WARP_SPEED"),
+            Triple("🎭 Anime Samurai Neon Slash", "3D AI", "SAMURAI_NEON"),
+            Triple("🌋 Volcanic Lava Edge Cinema", "Action", "FIRE_AURA"),
+            Triple("🎡 Steering Day-to-Night Spin", "2-Photo", "STEERING_SPIN")
+        )
+        val editions = listOf("Unseen v1", "Viral AI", "First Look", "2026 Pro", "Ultra 8K", "Exclusive", "Next-Gen", "Trending", "Master", "Creator")
+        var idx = 1
+        for (ed in editions) {
+            for ((name, cat, code) in unseenConcepts) {
+                val label = if (idx <= 12) name else "$name ($ed)"
+                publicTemplates.add(CreatorTemplate("$idx", label, "@AIStudio", cat, code, "Unseen AI"))
+                idx++
+            }
+        }
+    }
+
+    fun addUserTemplate(title: String, creator: String, cat: String, styleCode: String) {
+        publicTemplates.add(0, CreatorTemplate("${System.currentTimeMillis()}", title, creator, cat, styleCode, "Creator"))
     }
 }
 
 class AIEngineManager(private val context: Context) {
     private val client = OkHttpClient.Builder().connectTimeout(60, TimeUnit.SECONDS).readTimeout(180, TimeUnit.SECONDS).build()
     private val prefs = context.getSharedPreferences("ai_pro_prefs", Context.MODE_PRIVATE)
+
     fun saveApiKey(key: String) { prefs.edit().putString("cloud_key", key.trim()).apply() }
     fun getApiKey(): String = prefs.getString("cloud_key", "") ?: ""
+    fun saveCreatorAccount(name: String, bio: String) { prefs.edit().putString("c_name", name).putString("c_bio", bio).apply() }
+    fun getCreatorName(): String = prefs.getString("c_name", "") ?: ""
+    fun getCreatorBio(): String = prefs.getString("c_bio", "") ?: ""
 
-    fun copyUriToTempFile(uri: Uri, prefix: String = "in"): File? {
+    fun copyMediaToTempFile(uri: Uri): Pair<File, Boolean>? {
         return try {
+            val mime = context.contentResolver.getType(uri) ?: ""
+            val isImage = mime.startsWith("image/")
+            val ext = if (isImage) "jpg" else "mp4"
             val input = context.contentResolver.openInputStream(uri) ?: return null
-            val ext = if (prefix.startsWith("img")) "jpg" else "mp4"
-            val out = File(context.cacheDir, "${prefix}_${System.currentTimeMillis()}.$ext")
+            val out = File(context.cacheDir, "media_${System.currentTimeMillis()}.$ext")
             FileOutputStream(out).use { input.copyTo(it) }
-            out
+            Pair(out, isImage)
         } catch (e: Exception) { null }
     }
 
-    private fun fileToDataUri(path: String): String {
-        return "data:image/jpeg;base64," + Base64.encodeToString(File(path).readBytes(), Base64.NO_WRAP)
+    fun exportToPublicGallery(cacheFile: File): File? {
+        return try {
+            val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), "AIEditingProMax")
+            if (!dir.exists()) dir.mkdirs()
+            val dest = File(dir, "AIPro_${System.currentTimeMillis()}.mp4")
+            cacheFile.copyTo(dest, overwrite = true)
+            dest
+        } catch (e: Exception) { null }
     }
+
+    private fun fileToDataUri(path: String): String =
+        "data:image/jpeg;base64," + Base64.encodeToString(File(path).readBytes(), Base64.NO_WRAP)
 
     fun processSteeringTransition(img1: String, img2: String, out: String, prompt: String = "", onDone: (Boolean, String) -> Unit) {
         val key = getApiKey()
@@ -59,7 +106,7 @@ class AIEngineManager(private val context: Context) {
     private fun callStartEndCloudAI(key: String, img1: String, img2: String, out: String, prompt: String, onDone: (Boolean, String) -> Unit) {
         Thread {
             try {
-                val p = prompt.ifEmpty { "Cinematic steering wheel spin transition from first frame to second frame, 100% same face identity, realistic motion, 4k HD" }
+                val p = prompt.ifEmpty { "Cinematic steering wheel spin transition, 100% same face identity, realistic motion, 4k HD" }
                 val json = JSONObject().put("prompt", p).put("image_url", fileToDataUri(img1)).put("tail_image_url", fileToDataUri(img2)).put("duration", "5").put("aspect_ratio", "9:16")
                 val req = Request.Builder().url("https://fal.run").addHeader("Authorization", "Key $key").post(json.toString().toRequestBody("application/json".toMediaType())).build()
                 client.newCall(req).execute().use { res ->
@@ -69,25 +116,20 @@ class AIEngineManager(private val context: Context) {
                         client.newCall(Request.Builder().url(url).build()).execute().use { vRes ->
                             vRes.body?.byteStream()?.use { inp -> FileOutputStream(File(out)).use { inp.copyTo(it) } }
                         }
-                        onDone(true, out)
-                        return@Thread
+                        onDone(true, out); return@Thread
                     }
-                    ProMaxApp.logError("Cloud AI", "Fallback: $body")
                     runOfflineSpin(img1, img2, out, onDone)
                 }
-            } catch (e: Exception) {
-                ProMaxApp.logError("Cloud AI Error", e.toString())
-                runOfflineSpin(img1, img2, out, onDone)
-            }
+            } catch (e: Exception) { runOfflineSpin(img1, img2, out, onDone) }
         }.start()
     }
 
     private fun runOfflineSpin(i1: String, i2: String, out: String, onDone: (Boolean, String) -> Unit) {
-        val cmd = "-y -loop 1 -t 2.2 -i \"$i1\" -loop 1 -t 2.2 -i \"$i2\" -f lavfi -t 3.8 -i \"sine=frequency=110:beep_factor=2:sample_rate=44100\" " +
+        val cmd = "-y -loop 1 -t 2.2 -i \"$i1\" -loop 1 -t 2.2 -i \"$i2\" " +
             "-filter_complex \"[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,unsharp=5:5:1.0:5:5:0.0,eq=brightness=0.04:contrast=1.15:saturation=1.25[v0];" +
             "[1:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,unsharp=5:5:1.0:5:5:0.0,eq=brightness=-0.06:contrast=1.28:saturation=1.35,colorbalance=rs=0.15:bs=-0.1[v1];" +
-            "[v0][v1]xfade=transition=radial:duration=0.6:offset=1.6,format=yuv420p[vout];[2:a]volume=0.15[aout]\" " +
-            "-map \"[vout]\" -map \"[aout]\" -c:v libx264 -preset superfast -crf 18 -b:v 6M -c:a aac -b:a 192k \"$out\""
+            "[v0][v1]xfade=transition=radial:duration=0.6:offset=1.6,format=yuv420p[vout]\" " +
+            "-map \"[vout]\" -c:v libx264 -preset superfast -crf 18 -b:v 6M \"$out\""
         FFmpegKit.executeAsync(cmd) { s -> if (ReturnCode.isSuccess(s.returnCode)) onDone(true, out) else onDone(false, s.failStackTrace ?: "Error") }
     }
 
@@ -95,8 +137,7 @@ class AIEngineManager(private val context: Context) {
         Thread {
             try {
                 val apiUrl = "https://tikwm.com" + URLEncoder.encode(tiktokUrl, "UTF-8")
-                val req = Request.Builder().url(apiUrl).build()
-                client.newCall(req).execute().use { res ->
+                client.newCall(Request.Builder().url(apiUrl).build()).execute().use { res ->
                     val body = res.body?.string() ?: ""
                     val playUrl = if (res.isSuccessful) JSONObject(body).optJSONObject("data")?.optString("play") ?: "" else ""
                     if (playUrl.isNotEmpty()) {
@@ -112,20 +153,31 @@ class AIEngineManager(private val context: Context) {
                     }
                 }
                 runOfflineSpin(userImgPath, userImgPath, out, onDone)
-            } catch (e: Exception) {
-                ProMaxApp.logError("Link Clone", e.toString())
-                runOfflineSpin(userImgPath, userImgPath, out, onDone)
-            }
+            } catch (e: Exception) { runOfflineSpin(userImgPath, userImgPath, out, onDone) }
         }.start()
     }
 
-    fun processTemplate(inp: String, out: String, type: String, onDone: (Boolean, String) -> Unit) {
-        val cmd = when (type) {
-            "CINEMA_PRO" -> "-y -i \"$inp\" -vf \"scale=1080:-2,unsharp=5:5:1.2:5:5:0.0,eq=contrast=1.22:brightness=0.02:saturation=1.32,colorbalance=rs=0.08:gs=0.02:bs=-0.06\" -c:v libx264 -preset superfast -crf 18 -b:v 6M -c:a aac -b:a 192k \"$out\""
-            "SLOW_MO" -> "-y -i \"$inp\" -vf \"setpts=1.6*PTS,scale=1080:-2,unsharp=5:5:1.0:5:5:0.0,eq=contrast=1.15:saturation=1.25\" -af \"atempo=0.65\" -c:v libx264 -preset superfast -crf 18 -b:v 6M -c:a aac \"$out\""
-            "CYBER_BEAT" -> "-y -i \"$inp\" -f lavfi -t 15 -i \"anoisesrc=color=pink:amplitude=0.05\" -filter_complex \"[0:v]scale=1080:-2,unsharp=5:5:1.1:5:5:0.0,colorbalance=bs=0.35:ms=0.2:rs=-0.1,eq=contrast=1.25:saturation=1.45[v];[0:a][1:a]amix=inputs=2:duration=first:dropout_transition=2[a]\" -map \"[v]\" -map \"[a]\" -c:v libx264 -preset superfast -crf 18 -b:v 6M -c:a aac \"$out\""
-            "AUTO_TRIM" -> "-y -ss 00:00:00 -t 00:00:10 -i \"$inp\" -vf \"scale=1080:-2,unsharp=5:5:1.1:5:5:0.0,eq=contrast=1.18:saturation=1.28\" -c:v libx264 -preset superfast -crf 18 -b:v 6M -c:a aac \"$out\""
-            else -> "-y -i \"$inp\" -vf \"scale=1080:-2,unsharp=5:5:1.3:5:5:0.0,eq=brightness=0.04:contrast=1.2:saturation=1.38\" -c:v libx264 -preset superfast -crf 18 -b:v 6M -c:a aac -b:a 192k \"$out\""
+    fun processMediaTemplate(inp: String, isImage: Boolean, out: String, type: String, onDone: (Boolean, String) -> Unit) {
+        val grade = when (type) {
+            "PORTAL_ZOOM" -> "unsharp=5:5:1.3:5:5:0.0,colorbalance=bs=0.4:ms=0.25:rs=-0.15,eq=contrast=1.28:saturation=1.5"
+            "THUNDER_FLASH" -> "unsharp=5:5:1.4:5:5:0.0,eq=brightness=0.08:contrast=1.35:saturation=1.4,colorbalance=bs=0.3:gs=0.1"
+            "HOLOGRAM_3D" -> "unsharp=5:5:1.3:5:5:0.0,colorbalance=gs=0.25:bs=0.35:rs=0.1,eq=contrast=1.25:saturation=1.45"
+            "FIRE_AURA" -> "unsharp=5:5:1.2:5:5:0.0,colorbalance=rs=0.4:gs=0.15:bs=-0.25,eq=contrast=1.3:saturation=1.5"
+            "ALIEN_BEAM" -> "unsharp=5:5:1.2:5:5:0.0,colorbalance=gs=0.4:bs=0.2:rs=-0.2,eq=contrast=1.22:saturation=1.4"
+            "ROYAL_GOLD" -> "unsharp=5:5:1.3:5:5:0.0,colorbalance=rs=0.25:gs=0.18:bs=-0.15,eq=brightness=0.04:contrast=1.22:saturation=1.35"
+
+            "ATLANTIS_BLUE" -> "unsharp=5:5:1.2:5:5:0.0,colorbalance=bs=0.45:gs=0.2:rs=-0.2,eq=contrast=1.2:saturation=1.4"
+            "ICE_CRYSTAL" -> "unsharp=5:5:1.3:5:5:0.0,colorbalance=bs=0.35:gs=0.25:rs=-0.1,eq=brightness=0.07:contrast=1.18:saturation=1.2"
+            "WARP_SPEED" -> "unsharp=5:5:1.4:5:5:0.0,eq=contrast=1.32:saturation=1.48"
+            else -> "unsharp=5:5:1.2:5:5:0.0,eq=contrast=1.24:brightness=0.03:saturation=1.36"
+        }
+        val zoomExpr = if (type == "WARP_SPEED" || type == "PORTAL_ZOOM") "min(zoom+0.0035,1.35)" else "min(zoom+0.002,1.22)"
+        val cmd = if (isImage) {
+            "-y -loop 1 -t 4 -i "$inp" -vf "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,zoompan=z='$zoomExpr':d=100:s=1080x1920,$grade,format=yuv420p" -c:v libx264 -preset superfast -crf 18 -b:v 6M "$out""
+        } else if (type == "WARP_SPEED") {
+            "-y -i "$inp" -vf "setpts=0.75*PTS,scale=1080:-2,$grade" -af "atempo=1.25" -c:v libx264 -preset superfast -crf 18 -b:v 6M -c:a aac "$out""
+        } else {
+            "-y -i "$inp" -vf "scale=1080:-2,$grade" -c:v libx264 -preset superfast -crf 18 -b:v 6M -c:a aac -b:a 192k "$out""
         }
         FFmpegKit.executeAsync(cmd) { s -> if (ReturnCode.isSuccess(s.returnCode)) onDone(true, out) else onDone(false, s.failStackTrace ?: "Error") }
     }
