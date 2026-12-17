@@ -76,25 +76,55 @@ class MainActivity : AppCompatActivity() {
                     Toast.makeText(this, "ایرر کاپی ہو گیا!", Toast.LENGTH_SHORT).show()
                 }.setNegativeButton("Close", null).show()
         }
-        binding.btnTikTokLogin.setOnClickListener { Toast.makeText(this, "TikTok Connected!", Toast.LENGTH_SHORT).show() }
+        binding.btnTikTokLogin.setOnClickListener { Toast.makeText(this, "TikTok Account Connected!", Toast.LENGTH_SHORT).show() }
         binding.btnSelectVideo.setOnClickListener { pickVideo.launch("video/*") }
         binding.btnVoice.setOnClickListener {
             val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply { putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM); putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault()) }
             try { voiceInput.launch(i) } catch (e: Exception) { showErr("Mic", e.toString()) }
         }
-        for (t in TemplateStore.publicTemplates) {
-            val b = Button(this).apply {
-                text = t.title; textSize = 11f; setTextColor(Color.WHITE); setBackgroundColor(Color.parseColor("#1F2430"))
-                setOnClickListener { if (t.styleCode == "STEERING_SPIN") pickTwoImages.launch("image/*") else runTpl(t.styleCode) }
-            }
-            binding.templateContainer.addView(b)
-        }
+        refreshTemplates()
         binding.btnShareTikTok.setOnClickListener {
             outFile?.let { f ->
                 try { startActivity(Intent(Intent.ACTION_SEND).apply { type = "video/mp4"; setPackage("com.zhiliaoapp.musically"); putExtra(Intent.EXTRA_STREAM, Uri.fromFile(f)) }) }
                 catch (e: Exception) { Toast.makeText(this, "محفوظ: ${f.name}", Toast.LENGTH_LONG).show() }
             }
         }
+    }
+
+    private fun refreshTemplates() {
+        binding.templateContainer.removeAllViews()
+        val uploadBtn = Button(this).apply {
+            text = "+ Publish Template"; textSize = 11f; setTextColor(Color.BLACK); setBackgroundColor(Color.parseColor("#10B981"))
+            setOnClickListener { openCreatorUploadDialog() }
+        }
+        binding.templateContainer.addView(uploadBtn)
+
+        for (t in TemplateStore.publicTemplates) {
+            val b = Button(this).apply {
+                text = "${t.title} (${t.creator})"; textSize = 11f; setTextColor(Color.WHITE); setBackgroundColor(Color.parseColor("#1F2430"))
+                setOnClickListener { if (t.styleCode == "STEERING_SPIN") pickTwoImages.launch("image/*") else runTpl(t.styleCode) }
+            }
+            binding.templateContainer.addView(b)
+        }
+    }
+
+    private fun openCreatorUploadDialog() {
+        val input = EditText(this).apply { hint = "اپنے ٹیمپلیٹ کا نام لکھیں (مثلاً: Viral Neon Edit)" }
+        AlertDialog.Builder(this)
+            .setTitle("🎬 نیا کریئیٹر ٹیمپلیٹ پبلش کریں")
+            .setView(input)
+            .setPositiveButton("Publish Now") { _, _ ->
+                val name = input.text.toString().trim()
+                if (name.isNotEmpty() && SafetyGuard.isPromptSafe(name)) {
+                    TemplateStore.addUserTemplate(name, "@You", "3D_FACE_LOCK")
+                    refreshTemplates()
+                    Toast.makeText(this, "✅ آپ کا ٹیمپلیٹ فیڈ میں لائیو ہو گیا!", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(this, "⚠️ درست نام لکھیں", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     private fun showErr(src: String, msg: String) {
