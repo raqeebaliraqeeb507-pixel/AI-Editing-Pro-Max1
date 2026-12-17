@@ -32,7 +32,7 @@ object TemplateStore {
     }
 
     private fun load120UnseenTemplates() {
-        val unseenConcepts = listOf(
+        val base = listOf(
             Triple("Zero-Gravity Cyber Portal", "Sci-Fi", "PORTAL_ZOOM"),
             Triple("Lightning God Thunder Entry", "Action", "THUNDER_FLASH"),
             Triple("Diamond Hologram 3D Prism", "3D AI", "HOLOGRAM_3D"),
@@ -46,10 +46,10 @@ object TemplateStore {
             Triple("Volcanic Lava Edge Cinema", "Action", "FIRE_AURA"),
             Triple("Steering Day-to-Night Spin", "2-Photo", "STEERING_SPIN")
         )
-        val editions = listOf("Unseen v1", "Viral AI", "First Look", "2026 Pro", "Ultra 8K", "Exclusive", "Next-Gen", "Trending", "Master", "Creator")
+        val eds = listOf("Unseen v1", "Viral AI", "First Look", "2026 Pro", "Ultra 8K", "Exclusive", "Next-Gen", "Trending", "Master", "Creator")
         var idx = 1
-        for (ed in editions) {
-            for ((name, cat, code) in unseenConcepts) {
+        for (ed in eds) {
+            for ((name, cat, code) in base) {
                 val label = if (idx <= 12) name else "$name ($ed)"
                 publicTemplates.add(CreatorTemplate("$idx", label, "@AIStudio", cat, code, "Unseen AI"))
                 idx++
@@ -70,7 +70,6 @@ class AIEngineManager(private val context: Context) {
     fun getApiKey(): String = prefs.getString("cloud_key", "") ?: ""
     fun saveCreatorAccount(name: String, bio: String) { prefs.edit().putString("c_name", name).putString("c_bio", bio).apply() }
     fun getCreatorName(): String = prefs.getString("c_name", "") ?: ""
-    fun getCreatorBio(): String = prefs.getString("c_bio", "") ?: ""
 
     fun copyMediaToTempFile(uri: Uri): Pair<File, Boolean>? {
         return try {
@@ -166,8 +165,8 @@ class AIEngineManager(private val context: Context) {
             "FIRE_AURA" -> "unsharp=5:5:1.2:5:5:0.0,colorbalance=rs=0.4:gs=0.15:bs=-0.25,eq=contrast=1.3:saturation=1.5"
             "ALIEN_BEAM" -> "unsharp=5:5:1.2:5:5:0.0,colorbalance=gs=0.4:bs=0.2:rs=-0.2,eq=contrast=1.22:saturation=1.4"
             "ROYAL_GOLD" -> "unsharp=5:5:1.3:5:5:0.0,colorbalance=rs=0.25:gs=0.18:bs=-0.15,eq=brightness=0.04:contrast=1.22:saturation=1.35"
-
             "ATLANTIS_BLUE" -> "unsharp=5:5:1.2:5:5:0.0,colorbalance=bs=0.45:gs=0.2:rs=-0.2,eq=contrast=1.2:saturation=1.4"
+
             "ICE_CRYSTAL" -> "unsharp=5:5:1.3:5:5:0.0,colorbalance=bs=0.35:gs=0.25:rs=-0.1,eq=brightness=0.07:contrast=1.18:saturation=1.2"
             "WARP_SPEED" -> "unsharp=5:5:1.4:5:5:0.0,eq=contrast=1.32:saturation=1.48"
             else -> "unsharp=5:5:1.2:5:5:0.0,eq=contrast=1.24:brightness=0.03:saturation=1.36"
@@ -181,5 +180,26 @@ class AIEngineManager(private val context: Context) {
             "-y -i \"$inp\" -vf \"scale=1080:-2,$grade\" -c:v libx264 -preset superfast -crf 18 -b:v 6M -c:a aac -b:a 192k \"$out\""
         }
         FFmpegKit.executeAsync(cmd) { s -> if (ReturnCode.isSuccess(s.returnCode)) onDone(true, out) else onDone(false, s.failStackTrace ?: "Error") }
+    }
+
+    fun applyCustomFilterAndAdjust(inp: String, isImage: Boolean, out: String, filterName: String, brightness: Float, contrast: Float, saturation: Float, onDone: (Boolean, String) -> Unit) {
+        val tone = when (filterName) {
+            "Teal & Orange" -> "colorbalance=rs=0.25:gs=0.05:bs=-0.25,"
+            "Tokyo Night" -> "colorbalance=bs=0.38:ms=0.22:rs=-0.15,"
+            "Golden Hour" -> "colorbalance=rs=0.32:gs=0.18:bs=-0.20,"
+            "B&W Noir" -> "hue=s=0,"
+            "Cyber Neon" -> "colorbalance=bs=0.40:rs=0.25:gs=-0.10,"
+            "Emerald Cinema" -> "colorbalance=gs=0.32:bs=0.15:rs=-0.18,"
+            "Retro 90s" -> "colorchannelmixer=.393:.769:.189:0:.349:.686:.168:0:.272:.534:.131,"
+            "Arctic Ice" -> "colorbalance=bs=0.35:gs=0.20:rs=-0.12,"
+            else -> ""
+        }
+        val vf = "${tone}unsharp=5:5:1.1:5:5:0.0,eq=brightness=$brightness:contrast=$contrast:saturation=$saturation"
+        val cmd = if (isImage) {
+            "-y -loop 1 -t 4 -i \"$inp\" -vf \"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,$vf,format=yuv420p\" -c:v libx264 -preset superfast -crf 18 -b:v 6M \"$out\""
+        } else {
+            "-y -i \"$inp\" -vf \"scale=1080:-2,$vf\" -c:v libx264 -preset superfast -crf 18 -b:v 6M -c:a aac -b:a 192k \"$out\""
+        }
+        FFmpegKit.executeAsync(cmd) { s -> if (ReturnCode.isSuccess(s.returnCode)) onDone(true, out) else onDone(false, s.failStackTrace ?: "Filter Error") }
     }
 }

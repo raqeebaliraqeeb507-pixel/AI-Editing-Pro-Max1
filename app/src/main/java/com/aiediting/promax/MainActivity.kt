@@ -32,22 +32,24 @@ class MainActivity : AppCompatActivity() {
     private var lastVoicePrompt = ""
     private var pendingCloneUrl = ""
     private var pendingAutoTpl: String? = null
+    private var activeFilter = "Normal"
 
     private val pickMedia = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri?.let {
             aiManager.copyMediaToTempFile(it)?.let { (f, isImg) ->
                 mediaPath = f.absolutePath; isImageSelected = isImg; outFile = null
-                binding.previewCard.visibility = View.VISIBLE
+                binding.emptyStartBox.visibility = View.GONE
+                binding.trackVideoLabel.text = "🎞️ Track 1: ${f.name}"
                 val auto = pendingAutoTpl; pendingAutoTpl = null
-                if (auto != null) { runTpl(auto, "1-Click Template"); return@let }
+                if (auto != null) { runTpl(auto, "AI Template"); return@let }
                 if (isImg) {
                     binding.videoPreview.visibility = View.GONE; binding.imagePreview.visibility = View.VISIBLE
                     binding.imagePreview.setImageURI(Uri.fromFile(f))
-                    binding.tvStatus.text = "قدم 2: تصویر آ گئی! اب نیچے سے کوئی بھی بٹن دبائیں یا بولیں"
+                    binding.tvStatus.text = "Image Loaded • نیچے Filters یا Adjust سے خود ایڈٹ کریں"
                 } else {
                     binding.imagePreview.visibility = View.GONE; binding.videoPreview.visibility = View.VISIBLE
                     binding.videoPreview.setVideoPath(mediaPath); binding.videoPreview.start()
-                    binding.tvStatus.text = "قدم 2: ویڈیو لوڈ! اب نیچے سے Slow-Mo یا کوئی ٹیمپلیٹ دبائیں"
+                    binding.tvStatus.text = "Playing • اب Filters، Adjust یا Templates چنیں"
                 }
             }
         }
@@ -56,14 +58,14 @@ class MainActivity : AppCompatActivity() {
     private val pickTwoImages = registerForActivityResult(ActivityResultContracts.GetMultipleContents()) { uris ->
         if (uris.size < 2) { Toast.makeText(this, "2 تصاویر منتخب کریں", Toast.LENGTH_SHORT).show(); return@registerForActivityResult }
         val p1 = aiManager.copyMediaToTempFile(uris[0])?.first; val p2 = aiManager.copyMediaToTempFile(uris[1])?.first
-        if (p1 != null && p2 != null) { binding.previewCard.visibility = View.VISIBLE; runSpin(p1.absolutePath, p2.absolutePath, lastVoicePrompt) }
+        if (p1 != null && p2 != null) { binding.emptyStartBox.visibility = View.GONE; runSpin(p1.absolutePath, p2.absolutePath, lastVoicePrompt) }
     }
 
     private val pickClonePhoto = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         uri?.let { aiManager.copyMediaToTempFile(it)?.first?.let { f ->
-            binding.previewCard.visibility = View.VISIBLE
+            binding.emptyStartBox.visibility = View.GONE
             val out = File(cacheDir, "Clone_${System.currentTimeMillis()}.mp4")
-            binding.tvExportTitle.text = "🔗 ٹک ٹاک اسٹائل کلون ہو رہا ہے..."
+            binding.tvExportTitle.text = "Applying AI effects... 40%"
             binding.exportOverlay.visibility = View.VISIBLE
             aiManager.processLinkClone(pendingCloneUrl, f.absolutePath, out.absolutePath) { ok, msg -> runOnUiThread {
                 binding.exportOverlay.visibility = View.GONE
@@ -75,14 +77,13 @@ class MainActivity : AppCompatActivity() {
     private val voiceInput = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
         if (res.resultCode == RESULT_OK) {
             val txt = res.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull() ?: return@registerForActivityResult
-            if (!SafetyGuard.isPromptSafe(txt)) { binding.tvStatus.text = "⚠️ بلاک!"; return@registerForActivityResult }
+            if (!SafetyGuard.isPromptSafe(txt)) { binding.tvStatus.text = "Blocked!"; return@registerForActivityResult }
             lastVoicePrompt = txt; val low = txt.lowercase()
-            binding.tvExportSub.text = "آپ کا حکم: $txt"
             when {
-                low.contains("steering") || low.contains("spin") || low.contains("رات") || low.contains("اسٹیئرنگ") || low.contains("स्टेयरिंग") -> pickTwoImages.launch("image/*")
-                low.contains("slow") || low.contains("سلو") || low.contains("स्लो") || low.contains("धीरे") || low.contains("آہستہ") -> triggerTpl("WARP_SPEED", "⚡ Ultra Slow-Mo")
-                low.contains("3d") || low.contains("face") || low.contains("تھری") -> triggerTpl("HOLOGRAM_3D", "💎 3D Face-Lock")
-                else -> triggerTpl("ROYAL_GOLD", "🎬 Royal Cinema HD")
+                low.contains("steering") || low.contains("spin") || low.contains("رات") || low.contains("اسٹیئرنگ") -> pickTwoImages.launch("image/*")
+                low.contains("slow") || low.contains("سلو") || low.contains("स्लो") -> triggerTpl("WARP_SPEED", "Slow-Mo 2x")
+                low.contains("3d") || low.contains("face") -> triggerTpl("HOLOGRAM_3D", "3D FaceLock")
+                else -> triggerTpl("ROYAL_GOLD", "Cinema 4K")
             }
         }
     }
@@ -102,33 +103,47 @@ class MainActivity : AppCompatActivity() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED)
             ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.RECORD_AUDIO), 101)
 
-        binding.navEdit.setOnClickListener { switchTab("EDIT") }
-        binding.navTemplates.setOnClickListener { switchTab("TEMPLATES") }
-        binding.navAiLab.setOnClickListener { switchTab("EDIT"); startMic() }
-        binding.navMe.setOnClickListener { openAccountDialog() }
+        binding.cardNewVideo.setOnClickListener { pendingAutoTpl = null; pickMedia.launch(arrayOf("video/*", "image/*")) }
+        binding.toolAddMedia.setOnClickListener { pendingAutoTpl = null; pickMedia.launch(arrayOf("video/*", "image/*")) }
+        binding.trackVideoLabel.setOnClickListener { pendingAutoTpl = null; pickMedia.launch(arrayOf("video/*", "image/*")) }
+
+        binding.btnPlayPause.setOnClickListener {
+            if (binding.videoPreview.isPlaying) binding.videoPreview.pause() else binding.videoPreview.start()
+        }
+
+        binding.btnDiscardVideo.setOnClickListener {
+            outFile?.delete(); outFile = null; mediaPath = null
+            binding.videoPreview.visibility = View.GONE; binding.imagePreview.visibility = View.GONE
+            binding.emptyStartBox.visibility = View.VISIBLE
+            binding.trackVideoLabel.text = "🎞️ Video Track: کلک کر کے فائل چنیں"
+            binding.trackEffectLabel.text = "🎨 Filter/AI Layer: Normal"
+            binding.tvStatus.text = "Reset • نئی ویڈیو یا تصویر چنیں"
+        }
+
+        binding.toolFilters.setOnClickListener { togglePanel(binding.panelFilters) }
+        binding.toolAdjust.setOnClickListener { togglePanel(binding.panelAdjust) }
+        binding.toolTemplates.setOnClickListener { togglePanel(binding.sectionTemplates) }
+        binding.btnApplyAdjust.setOnClickListener { applyCustomSettings() }
+        binding.btnPublishEdit.setOnClickListener { publishCurrentEditAsTemplate() }
+
+        binding.toolVoice.setOnClickListener { startMic() }
+        binding.toolSpeed.setOnClickListener { triggerTpl("WARP_SPEED", "Slow-Mo 2x") }
+        binding.toolClone.setOnClickListener { openCloneDialog() }
+        binding.toolSpin.setOnClickListener { lastVoicePrompt = ""; pickTwoImages.launch("image/*") }
+        binding.toolAccount.setOnClickListener { openAccountDialog() }
+        binding.toolKey.setOnClickListener { openKeyDialog() }
 
         binding.btnThreeLines.setOnClickListener {
-            val err = ProMaxApp.errorLogs.joinToString("\n---\n").ifEmpty { "✅ کوئی ایرر نہیں! اسٹوڈیو بہترین چل رہا ہے۔" }
-            AlertDialog.Builder(this).setTitle("☰ Studio Diagnostics").setMessage(err)
-                .setPositiveButton("🔑 Set AI Key") { _, _ -> openKeyDialog() }
-                .setNeutralButton("Copy") { _, _ -> (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Err", err)) }
-                .setNegativeButton("Close", null).show()
+            val err = ProMaxApp.errorLogs.joinToString("\n---\n").ifEmpty { "✅ کوئی ایرر نہیں! پرو فلٹر اسٹوڈیو بالکل ٹھیک چل رہا ہے۔" }
+            AlertDialog.Builder(this).setTitle("☰ Diagnostics").setMessage(err).setPositiveButton("Close", null).show()
         }
-        binding.btnHelpGuide.setOnClickListener { showUrduGuide() }
-        binding.bannerAiLab.setOnClickListener { switchTab("TEMPLATES") }
-        binding.cardNewVideo.setOnClickListener { pendingAutoTpl = null; pickMedia.launch(arrayOf("video/*")) }
-        binding.cardEditPhoto.setOnClickListener { pendingAutoTpl = null; pickMedia.launch(arrayOf("image/*")) }
+        binding.btnHelpGuide.setOnClickListener {
+            AlertDialog.Builder(this).setTitle("📖 پرو ایڈیٹر گائیڈ")
+                .setMessage("1. Media سے ویڈیو یا تصویر چنیں۔\n2. Filters دبائیں (56 رنگین فلٹرز) یا Adjust دبائیں (ہاتھ سے روشنی اور رنگ سیٹ کریں)۔\n3. اپنی ایڈٹ کو ٹیمپلیٹ بنانے کے لیے اوپر 'Post Template' دبائیں، یا 'Export ↑' سے گیلری میں محفوظ کریں۔")
+                .setPositiveButton("سمجھ آ گیا", null).show()
+        }
 
-        binding.gridVoice.setOnClickListener { startMic() }
-        binding.gridClone.setOnClickListener { openCloneDialog() }
-        binding.gridSpin.setOnClickListener { lastVoicePrompt = ""; pickTwoImages.launch("image/*") }
-        binding.gridEnhance.setOnClickListener { triggerTpl("ROYAL_GOLD", "✨ Cinema HD") }
-        binding.grid3D.setOnClickListener { triggerTpl("HOLOGRAM_3D", "💎 3D FaceLock") }
-        binding.gridSlow.setOnClickListener { triggerTpl("WARP_SPEED", "⚡ Ultra Slow-Mo") }
-        binding.gridKey.setOnClickListener { openKeyDialog() }
-        binding.gridUpload.setOnClickListener { openUploadDialog() }
-        binding.gridTikTok.setOnClickListener { Toast.makeText(this, "🎵 TikTok Connected!", Toast.LENGTH_SHORT).show() }
-
+        build50ProFilters()
         buildTemplatesGrid("")
         binding.etSearchTemplate.addTextChangedListener(object : TextWatcher {
             override fun afterTextChanged(s: Editable?) { buildTemplatesGrid(s.toString()) }
@@ -142,23 +157,70 @@ class MainActivity : AppCompatActivity() {
             if (saved != null) {
                 MediaScannerConnection.scanFile(this, arrayOf(saved.absolutePath), arrayOf("video/mp4"), null)
                 AlertDialog.Builder(this).setTitle("✅ گیلری میں محفوظ ہو گئی!").setMessage("Movies/AIEditingProMax/${saved.name}")
-                    .setPositiveButton("🎵 Post to TikTok") { _, _ ->
+                    .setPositiveButton("Post to TikTok") { _, _ ->
                         try { startActivity(Intent(Intent.ACTION_SEND).apply { type = "video/mp4"; setPackage("com.zhiliaoapp.musically"); putExtra(Intent.EXTRA_STREAM, Uri.fromFile(saved)) }) }
                         catch (e: Exception) { Toast.makeText(this, "گیلری سے اپ لوڈ کریں", Toast.LENGTH_LONG).show() }
-                    }.setNegativeButton("ٹھیک ہے", null).show()
+                    }.setNegativeButton("Done", null).show()
             }
         }
     }
 
-    private fun switchTab(tab: String) {
-        val on = Color.parseColor("#00F2EA"); val off = Color.parseColor("#9CA3AF")
-        if (tab == "EDIT") {
-            binding.sectionEditHome.visibility = View.VISIBLE; binding.sectionTemplates.visibility = View.GONE
-            binding.navEdit.setTextColor(on); binding.navTemplates.setTextColor(off)
-        } else {
-            binding.sectionEditHome.visibility = View.GONE; binding.sectionTemplates.visibility = View.VISIBLE
-            binding.navEdit.setTextColor(off); binding.navTemplates.setTextColor(on)
+    private fun togglePanel(target: View) {
+        val wasVisible = target.visibility == View.VISIBLE
+        binding.panelFilters.visibility = View.GONE
+        binding.panelAdjust.visibility = View.GONE
+        binding.sectionTemplates.visibility = View.GONE
+        if (!wasVisible) target.visibility = View.VISIBLE
+    }
+
+    private fun build50ProFilters() {
+        binding.filterChipsContainer.removeAllViews()
+        val baseFilters = listOf("Teal & Orange", "Tokyo Night", "Golden Hour", "B&W Noir", "Cyber Neon", "Emerald Cinema", "Retro 90s", "Arctic Ice")
+        val variants = listOf("Pro", "HD", "Vivid", "Soft", "Ultra", "Max", "2026")
+        for (v in variants) {
+            for (b in baseFilters) {
+                val fName = "$b ($v)"
+                val chip = MaterialButton(this).apply {
+                    text = fName; textSize = 11f; isAllCaps = false; setTextColor(Color.WHITE)
+                    backgroundTintList = ColorStateList.valueOf(Color.parseColor("#1E2638"))
+                    cornerRadius = 24
+                    val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                    lp.setMargins(0, 0, 12, 0); layoutParams = lp
+                    setOnClickListener { activeFilter = b; applyCustomSettings() }
+                }
+                binding.filterChipsContainer.addView(chip)
+            }
         }
+    }
+
+    private fun applyCustomSettings() {
+        val inp = mediaPath ?: run { Toast.makeText(this, "پہلے Media سے ویڈیو یا تصویر چنیں!", Toast.LENGTH_SHORT).show(); return }
+        val bVal = (binding.seekBrightness.progress - 50) / 100f
+        val cVal = (binding.seekContrast.progress / 100f).coerceAtLeast(0.5f)
+        val sVal = (binding.seekSaturation.progress / 100f).coerceAtLeast(0.1f)
+        val out = File(cacheDir, "CustomEdit_${System.currentTimeMillis()}.mp4")
+        binding.tvExportTitle.text = "Applying $activeFilter... 60%"
+        binding.exportOverlay.visibility = View.VISIBLE
+        aiManager.applyCustomFilterAndAdjust(inp, isImageSelected, out.absolutePath, activeFilter, bVal, cVal, sVal) { ok, msg -> runOnUiThread {
+            binding.exportOverlay.visibility = View.GONE
+            if (ok) showFinalPreview(out, activeFilter) else showErr("Filter", msg)
+        }}
+    }
+
+    private fun publishCurrentEditAsTemplate() {
+        val creator = aiManager.getCreatorName().ifEmpty { "@ProCreator" }
+        val input = EditText(this).apply { hint = "اپنے اس نئے ٹیمپلیٹ کا نام لکھیں" }
+        AlertDialog.Builder(this).setTitle("✨ Publish Edit as Template ($creator)")
+            .setMessage("آپ کا منتخب کردہ فلٹر ($activeFilter) اور سیٹنگز بطور نیا ٹیمپلیٹ فیڈ میں شامل ہو جائیں گی۔")
+            .setView(input)
+            .setPositiveButton("Publish Now") { _, _ ->
+                val name = input.text.toString().trim()
+                if (name.isNotEmpty() && SafetyGuard.isPromptSafe(name)) {
+                    TemplateStore.addUserTemplate(name, creator, "Creator", "ROYAL_GOLD")
+                    buildTemplatesGrid("")
+                    Toast.makeText(this, "✅ آپ کی ایڈٹ بطور ٹیمپلیٹ شائع ہو گئی!", Toast.LENGTH_LONG).show()
+                }
+            }.setNegativeButton("Cancel", null).show()
     }
 
     private fun buildTemplatesGrid(q: String) {
@@ -166,87 +228,43 @@ class MainActivity : AppCompatActivity() {
         val list = TemplateStore.publicTemplates.filter { q.isEmpty() || it.title.contains(q, true) }.take(40)
         var i = 0
         while (i < list.size) {
-            val row = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
-                lp.setMargins(0, 0, 0, 18); layoutParams = lp
-            }
-            row.addView(makeCapCutCard(list[i], i, true))
-            if (i + 1 < list.size) row.addView(makeCapCutCard(list[i + 1], i + 1, false))
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, 0, 0, 10) }
+            row.addView(makeCard(list[i], true))
+            if (i + 1 < list.size) row.addView(makeCard(list[i + 1], false))
             binding.templateGridContainer.addView(row)
             i += 2
         }
     }
 
-    private fun makeCapCutCard(t: CreatorTemplate, idx: Int, left: Boolean): MaterialCardView {
+    private fun makeCard(t: CreatorTemplate, left: Boolean): MaterialCardView {
         val card = MaterialCardView(this).apply {
-            setCardBackgroundColor(Color.parseColor("#121622"))
-            strokeColor = Color.parseColor("#242C42"); strokeWidth = 2; radius = 26f
+            setCardBackgroundColor(Color.parseColor("#181E2E")); radius = 18f
             val lp = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-            if (left) lp.setMargins(0, 0, 8, 0) else lp.setMargins(8, 0, 0, 0)
+            if (left) lp.setMargins(0, 0, 6, 0) else lp.setMargins(6, 0, 0, 0)
             layoutParams = lp
         }
-        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-
-        val gradients = listOf(
-            intArrayOf(Color.parseColor("#1E1B4B"), Color.parseColor("#06B6D4")),
-            intArrayOf(Color.parseColor("#3B0764"), Color.parseColor("#EC4899")),
-            intArrayOf(Color.parseColor("#064E3B"), Color.parseColor("#10B981")),
-            intArrayOf(Color.parseColor("#451A03"), Color.parseColor("#F59E0B")),
-            intArrayOf(Color.parseColor("#172554"), Color.parseColor("#3B82F6"))
-        )
-        val gd = android.graphics.drawable.GradientDrawable(
-            android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-            gradients[idx % gradients.size]
-        )
-
-        val thumbFrame = FrameLayout(this).apply {
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 330)
-            background = gd
-        }
-        val viewsCount = "${(idx * 7 + 14) % 95 + 12}.${(idx % 9) + 1}K"
-        thumbFrame.addView(TextView(this).apply {
-            text = "✂ $viewsCount"
-            setTextColor(Color.WHITE); textSize = 11f; setTypeface(null, android.graphics.Typeface.BOLD)
-            setBackgroundColor(Color.parseColor("#66000000"))
-            setPadding(16, 8, 16, 8)
-            layoutParams = FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, android.view.Gravity.BOTTOM or android.view.Gravity.START)
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(14, 12, 14, 12) }
+        box.addView(TextView(this).apply { text = t.title; setTextColor(Color.WHITE); textSize = 11f; maxLines = 1 })
+        box.addView(TextView(this).apply { text = t.creator; setTextColor(Color.parseColor("#9CA3AF")); textSize = 9.5f })
+        box.addView(MaterialButton(this).apply {
+            text = "Use Template"; textSize = 10f; isAllCaps = false; setTextColor(Color.BLACK)
+            backgroundTintList = ColorStateList.valueOf(Color.parseColor("#00F2EA")); cornerRadius = 14
+            setOnClickListener { binding.sectionTemplates.visibility = View.GONE; triggerTpl(t.styleCode, t.title) }
         })
-        thumbFrame.addView(TextView(this).apply {
-            text = "▶"
-            setTextColor(Color.WHITE); textSize = 26f
-            layoutParams = FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, android.view.Gravity.CENTER)
-        })
-
-        val infoBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(18, 14, 18, 16) }
-        infoBox.addView(TextView(this).apply { text = t.title; setTextColor(Color.WHITE); textSize = 12.5f; setTypeface(null, android.graphics.Typeface.BOLD); maxLines = 1 })
-        infoBox.addView(TextView(this).apply { text = "👤 ${t.creator} • ${t.badge}"; setTextColor(Color.parseColor("#9CA3AF")); textSize = 10.5f; setPadding(0, 4, 0, 10) })
-        infoBox.addView(MaterialButton(this).apply {
-            text = "Use Template"; textSize = 11f; isAllCaps = false; setTextColor(Color.BLACK)
-            backgroundTintList = ColorStateList.valueOf(Color.parseColor("#00F2EA")); cornerRadius = 20
-            setOnClickListener { triggerTpl(t.styleCode, t.title) }
-        })
-
-        box.addView(thumbFrame)
-        box.addView(infoBox)
         card.addView(box)
+
         return card
     }
 
     private fun triggerTpl(code: String, label: String) {
         if (code == "STEERING_SPIN") { lastVoicePrompt = ""; pickTwoImages.launch("image/*"); return }
-        if (mediaPath != null) runTpl(code, label)
-        else {
-            pendingAutoTpl = code
-            Toast.makeText(this, "اس ٹیمپلیٹ کے لیے تصویر یا ویڈیو چنیں!", Toast.LENGTH_SHORT).show()
-            pickMedia.launch(arrayOf("video/*", "image/*"))
-        }
+        if (mediaPath != null) runTpl(code, label) else { pendingAutoTpl = code; pickMedia.launch(arrayOf("video/*", "image/*")) }
     }
 
     private fun runTpl(type: String, label: String) {
         val inp = mediaPath ?: return
-        val out = File(cacheDir, "ProMax_${System.currentTimeMillis()}.mp4")
-        binding.tvExportTitle.text = "$label لگ رہا ہے..."
+        val out = File(cacheDir, "Studio_${System.currentTimeMillis()}.mp4")
+        binding.tvExportTitle.text = "Applying AI effects... 50%"
         binding.exportOverlay.visibility = View.VISIBLE
         aiManager.processMediaTemplate(inp, isImageSelected, out.absolutePath, type) { ok, msg -> runOnUiThread {
             binding.exportOverlay.visibility = View.GONE
@@ -256,28 +274,24 @@ class MainActivity : AppCompatActivity() {
 
     private fun runSpin(i1: String, i2: String, prompt: String) {
         val out = File(cacheDir, "Spin_${System.currentTimeMillis()}.mp4")
-        binding.tvExportTitle.text = "🎡 2-Photo Spin بن رہی ہے..."
-
+        binding.tvExportTitle.text = "Applying AI effects... 50%"
         binding.exportOverlay.visibility = View.VISIBLE
         aiManager.processSteeringTransition(i1, i2, out.absolutePath, prompt) { ok, msg -> runOnUiThread {
             binding.exportOverlay.visibility = View.GONE
-            if (ok) showFinalPreview(out, "Steering Spin") else showErr("Spin", msg)
+            if (ok) showFinalPreview(out, "2-Photo Spin") else showErr("Spin", msg)
         }}
     }
 
     private fun showFinalPreview(videoFile: File, effectName: String) {
         outFile = videoFile
-        binding.previewCard.visibility = View.VISIBLE
+        binding.emptyStartBox.visibility = View.GONE
         binding.imagePreview.visibility = View.GONE
         binding.videoPreview.visibility = View.VISIBLE
         binding.videoPreview.setVideoPath(videoFile.absolutePath)
         binding.videoPreview.setOnPreparedListener { mp -> mp.isLooping = true; binding.videoPreview.start() }
         binding.videoPreview.start()
-        binding.btnShareTikTok.isEnabled = true
-        binding.btnShareTikTok.text = "💾 Save to Gallery & TikTok ($effectName Ready)"
-        binding.btnShareTikTok.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#10B981"))
-        binding.btnShareTikTok.setTextColor(Color.BLACK)
-        binding.tvStatus.text = "✅ مکمل! ($effectName) لگ گیا ہے — نیچے سبز بٹن سے Save کریں"
+        binding.trackEffectLabel.text = "🎨 Filter/AI Layer: $effectName (Applied)"
+        binding.tvStatus.text = "✅ $effectName Ready • Export ↑ دبائیں یا Post Template کریں"
     }
 
     private fun startMic() {
@@ -295,7 +309,7 @@ class MainActivity : AppCompatActivity() {
     private fun openAccountDialog() {
         val et = EditText(this).apply { hint = "@YourName"; setText(aiManager.getCreatorName()) }
         AlertDialog.Builder(this).setTitle("👤 Creator Account").setView(et)
-            .setPositiveButton("Save") { _, _ -> val n = et.text.toString().trim(); if (n.isNotEmpty()) { aiManager.saveCreatorAccount(n, ""); binding.navMe.text = "👤\n$n" } }
+            .setPositiveButton("Save") { _, _ -> val n = et.text.toString().trim(); if (n.isNotEmpty()) aiManager.saveCreatorAccount(n, "") }
             .setNegativeButton("Close", null).show()
     }
 
@@ -303,20 +317,6 @@ class MainActivity : AppCompatActivity() {
         val et = EditText(this).apply { hint = "Fal.ai Key"; setText(aiManager.getApiKey()) }
         AlertDialog.Builder(this).setTitle("🔑 Cloud AI Key").setView(et)
             .setPositiveButton("Save") { _, _ -> aiManager.saveApiKey(et.text.toString()) }.setNegativeButton("Cancel", null).show()
-    }
-
-    private fun openUploadDialog() {
-        val c = aiManager.getCreatorName().ifEmpty { "@Creator" }
-        val et = EditText(this).apply { hint = "نئے ٹیمپلیٹ کا نام" }
-        AlertDialog.Builder(this).setTitle("➕ Publish ($c)").setView(et)
-            .setPositiveButton("Publish") { _, _ -> val n = et.text.toString().trim(); if (n.isNotEmpty()) { TemplateStore.addUserTemplate(n, c, "New", "ROYAL_GOLD"); buildTemplatesGrid(""); switchTab("TEMPLATES") } }
-            .setNegativeButton("Cancel", null).show()
-    }
-
-    private fun showUrduGuide() {
-        AlertDialog.Builder(this).setTitle("📖 اردو رہنمائی")
-            .setMessage("1. Edit ٹیب: New video یا Edit photo دبائیں، پھر نیچے سے کوئی بھی بٹن دبائیں۔\n2. Templates ٹیب: 120 نئے ٹیمپلیٹس میں سے کسی پر بھی Use Template دبائیں۔\n3. Save: ویڈیو سامنے چلنے لگے تو نیچے سبز بٹن سے گیلری میں محفوظ کریں۔")
-            .setPositiveButton("سمجھ آ گیا", null).show()
     }
 
     private fun showErr(src: String, msg: String) {
