@@ -11,6 +11,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
+import java.net.URLEncoder
 import java.util.concurrent.TimeUnit
 
 data class CreatorTemplate(val id: String, val title: String, val creator: String, val styleCode: String, val badge: String)
@@ -35,16 +36,19 @@ class AIEngineManager(private val context: Context) {
     fun saveApiKey(key: String) { prefs.edit().putString("cloud_key", key.trim()).apply() }
     fun getApiKey(): String = prefs.getString("cloud_key", "") ?: ""
 
-    fun copyUriToTempFile(uri: Uri, prefix: String = "in"): File? = try {
-        val input = context.contentResolver.openInputStream(uri) ?: return null
-        val ext = if (prefix.startsWith("img")) "jpg" else "mp4"
-        val out = File(context.cacheDir, "${prefix}_${System.currentTimeMillis()}.$ext")
-        FileOutputStream(out).use { input.copyTo(it) }
-        out
-    } catch (e: Exception) { null }
+    fun copyUriToTempFile(uri: Uri, prefix: String = "in"): File? {
+        return try {
+            val input = context.contentResolver.openInputStream(uri) ?: return null
+            val ext = if (prefix.startsWith("img")) "jpg" else "mp4"
+            val out = File(context.cacheDir, "${prefix}_${System.currentTimeMillis()}.$ext")
+            FileOutputStream(out).use { input.copyTo(it) }
+            out
+        } catch (e: Exception) { null }
+    }
 
-    private fun fileToDataUri(path: String): String =
-        "data:image/jpeg;base64," + Base64.encodeToString(File(path).readBytes(), Base64.NO_WRAP)
+    private fun fileToDataUri(path: String): String {
+        return "data:image/jpeg;base64," + Base64.encodeToString(File(path).readBytes(), Base64.NO_WRAP)
+    }
 
     fun processSteeringTransition(img1: String, img2: String, out: String, prompt: String = "", onDone: (Boolean, String) -> Unit) {
         val key = getApiKey()
@@ -65,9 +69,10 @@ class AIEngineManager(private val context: Context) {
                         client.newCall(Request.Builder().url(url).build()).execute().use { vRes ->
                             vRes.body?.byteStream()?.use { inp -> FileOutputStream(File(out)).use { inp.copyTo(it) } }
                         }
-                        onDone(true, out); return@Thread
+                        onDone(true, out)
+                        return@Thread
                     }
-                    ProMaxApp.logError("Cloud AI", "Fallback triggered: $body")
+                    ProMaxApp.logError("Cloud AI", "Fallback: $body")
                     runOfflineSpin(img1, img2, out, onDone)
                 }
             } catch (e: Exception) {
@@ -86,13 +91,41 @@ class AIEngineManager(private val context: Context) {
         FFmpegKit.executeAsync(cmd) { s -> if (ReturnCode.isSuccess(s.returnCode)) onDone(true, out) else onDone(false, s.failStackTrace ?: "Error") }
     }
 
+    fun processLinkClone(tiktokUrl: String, userImgPath: String, out: String, onDone: (Boolean, String) -> Unit) {
+        Thread {
+            try {
+                val apiUrl = "https://tikwm.com" + URLEncoder.encode(tiktokUrl, "UTF-8")
+                val req = Request.Builder().url(apiUrl).build()
+                client.newCall(req).execute().use { res ->
+                    val body = res.body?.string() ?: ""
+                    val playUrl = if (res.isSuccessful) JSONObject(body).optJSONObject("data")?.optString("play") ?: "" else ""
+                    if (playUrl.isNotEmpty()) {
+                        val refVideo = File(context.cacheDir, "ref_${System.currentTimeMillis()}.mp4")
+                        client.newCall(Request.Builder().url(playUrl).build()).execute().use { vRes ->
+                            vRes.body?.byteStream()?.use { inp -> FileOutputStream(refVideo).use { inp.copyTo(it) } }
+                        }
+                        val cmd = "-y -loop 1 -t 5 -i \"$userImgPath\" -i \"${refVideo.absolutePath}\" " +
+                            "-filter_complex \"[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,zoompan=z='min(zoom+0.002,1.25)':d=125:s=1080x1920[v]\" " +
+                            "-map \"[v]\" -map \"1:a?\" -shortest -c:v libx264 -preset superfast -crf 18 -b:v 6M -c:a aac \"$out\""
+                        FFmpegKit.executeAsync(cmd) { s -> if (ReturnCode.isSuccess(s.returnCode)) onDone(true, out) else onDone(false, s.failStackTrace ?: "Clone Error") }
+                        return@Thread
+                    }
+                }
+                runOfflineSpin(userImgPath, userImgPath, out, onDone)
+            } catch (e: Exception) {
+                ProMaxApp.logError("Link Clone", e.toString())
+                runOfflineSpin(userImgPath, userImgPath, out, onDone)
+            }
+        }.start()
+    }
+
     fun processTemplate(inp: String, out: String, type: String, onDone: (Boolean, String) -> Unit) {
         val cmd = when (type) {
-            "CINEMA_PRO" -> "-y -i \"$inp\" -vf \"scale=1080:-2,drawtext=text='AI Editing Pro':fontcolor=white@0.85:fontsize=28:box=1:boxcolor=black@0.45:boxborderw=8:x=30:y=30,unsharp=5:5:1.2:5:5:0.0,eq=contrast=1.22:brightness=0.02:saturation=1.32,colorbalance=rs=0.08:gs=0.02:bs=-0.06\" -c:v libx264 -preset superfast -crf 18 -b:v 6M -c:a aac -b:a 192k \"$out\""
-            "SLOW_MO" -> "-y -i \"$inp\" -vf \"setpts=1.6*PTS,scale=1080:-2,drawtext=text='AI Editing Pro':fontcolor=white@0.85:fontsize=28:box=1:boxcolor=black@0.45:boxborderw=8:x=30:y=30,unsharp=5:5:1.0:5:5:0.0,eq=contrast=1.15:saturation=1.25\" -af \"atempo=0.65\" -c:v libx264 -preset superfast -crf 18 -b:v 6M -c:a aac \"$out\""
-            "CYBER_BEAT" -> "-y -i \"$inp\" -f lavfi -t 15 -i \"anoisesrc=color=pink:amplitude=0.05\" -filter_complex \"[0:v]scale=1080:-2,drawtext=text='AI Editing Pro':fontcolor=white@0.85:fontsize=28:box=1:boxcolor=black@0.45:boxborderw=8:x=30:y=30,unsharp=5:5:1.1:5:5:0.0,colorbalance=bs=0.35:ms=0.2:rs=-0.1,eq=contrast=1.25:saturation=1.45[v];[0:a][1:a]amix=inputs=2:duration=first:dropout_transition=2[a]\" -map \"[v]\" -map \"[a]\" -c:v libx264 -preset superfast -crf 18 -b:v 6M -c:a aac \"$out\""
-            "AUTO_TRIM" -> "-y -ss 00:00:00 -t 00:00:10 -i \"$inp\" -vf \"scale=1080:-2,drawtext=text='AI Editing Pro':fontcolor=white@0.85:fontsize=28:box=1:boxcolor=black@0.45:boxborderw=8:x=30:y=30,unsharp=5:5:1.1:5:5:0.0,eq=contrast=1.18:saturation=1.28\" -c:v libx264 -preset superfast -crf 18 -b:v 6M -c:a aac \"$out\""
-            else -> "-y -i \"$inp\" -vf \"scale=1080:-2,drawtext=text='AI Editing Pro':fontcolor=white@0.85:fontsize=28:box=1:boxcolor=black@0.45:boxborderw=8:x=30:y=30,unsharp=5:5:1.3:5:5:0.0,eq=brightness=0.04:contrast=1.2:saturation=1.38\" -c:v libx264 -preset superfast -crf 18 -b:v 6M -c:a aac -b:a 192k \"$out\""
+            "CINEMA_PRO" -> "-y -i \"$inp\" -vf \"scale=1080:-2,unsharp=5:5:1.2:5:5:0.0,eq=contrast=1.22:brightness=0.02:saturation=1.32,colorbalance=rs=0.08:gs=0.02:bs=-0.06\" -c:v libx264 -preset superfast -crf 18 -b:v 6M -c:a aac -b:a 192k \"$out\""
+            "SLOW_MO" -> "-y -i \"$inp\" -vf \"setpts=1.6*PTS,scale=1080:-2,unsharp=5:5:1.0:5:5:0.0,eq=contrast=1.15:saturation=1.25\" -af \"atempo=0.65\" -c:v libx264 -preset superfast -crf 18 -b:v 6M -c:a aac \"$out\""
+            "CYBER_BEAT" -> "-y -i \"$inp\" -f lavfi -t 15 -i \"anoisesrc=color=pink:amplitude=0.05\" -filter_complex \"[0:v]scale=1080:-2,unsharp=5:5:1.1:5:5:0.0,colorbalance=bs=0.35:ms=0.2:rs=-0.1,eq=contrast=1.25:saturation=1.45[v];[0:a][1:a]amix=inputs=2:duration=first:dropout_transition=2[a]\" -map \"[v]\" -map \"[a]\" -c:v libx264 -preset superfast -crf 18 -b:v 6M -c:a aac \"$out\""
+            "AUTO_TRIM" -> "-y -ss 00:00:00 -t 00:00:10 -i \"$inp\" -vf \"scale=1080:-2,unsharp=5:5:1.1:5:5:0.0,eq=contrast=1.18:saturation=1.28\" -c:v libx264 -preset superfast -crf 18 -b:v 6M -c:a aac \"$out\""
+            else -> "-y -i \"$inp\" -vf \"scale=1080:-2,unsharp=5:5:1.3:5:5:0.0,eq=brightness=0.04:contrast=1.2:saturation=1.38\" -c:v libx264 -preset superfast -crf 18 -b:v 6M -c:a aac -b:a 192k \"$out\""
         }
         FFmpegKit.executeAsync(cmd) { s -> if (ReturnCode.isSuccess(s.returnCode)) onDone(true, out) else onDone(false, s.failStackTrace ?: "Error") }
     }

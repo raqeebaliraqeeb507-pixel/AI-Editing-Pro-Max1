@@ -23,12 +23,13 @@ class MainActivity : AppCompatActivity() {
     private var videoPath: String? = null
     private var outFile: File? = null
     private var lastVoicePrompt = ""
+    private var pendingCloneUrl = ""
 
     private val pickVideo = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         uri?.let { aiManager.copyUriToTempFile(it, "vid")?.let { f ->
             videoPath = f.absolutePath; binding.tvPlaceholder.visibility = View.GONE
             binding.videoPreview.setVideoPath(videoPath); binding.videoPreview.start()
-            binding.tvStatus.text = "HD Video Ready! Pick a Cinema Template or Speak."
+            binding.tvStatus.text = "HD Video Ready!"
         }}
     }
 
@@ -36,6 +37,19 @@ class MainActivity : AppCompatActivity() {
         if (uris.size < 2) { Toast.makeText(this, "Select 2 Images", Toast.LENGTH_SHORT).show(); return@registerForActivityResult }
         val f1 = aiManager.copyUriToTempFile(uris[0], "img1"); val f2 = aiManager.copyUriToTempFile(uris[1], "img2")
         if (f1 != null && f2 != null) runSpin(f1.absolutePath, f2.absolutePath, lastVoicePrompt)
+    }
+
+    private val pickClonePhoto = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        uri?.let { aiManager.copyUriToTempFile(it, "img")?.let { f ->
+            val out = File(cacheDir, "Clone_${System.currentTimeMillis()}.mp4")
+            binding.exportOverlay.visibility = View.VISIBLE
+            binding.tvStatus.text = "Cloning TikTok Style + Your Photo..."
+            aiManager.processLinkClone(pendingCloneUrl, f.absolutePath, out.absolutePath) { ok, msg -> runOnUiThread {
+                binding.exportOverlay.visibility = View.GONE
+                if (ok) { outFile = out; binding.tvPlaceholder.visibility = View.GONE; binding.videoPreview.setVideoPath(out.absolutePath); binding.videoPreview.start(); binding.btnShareTikTok.isEnabled = true; binding.tvStatus.text = "Cloned Video Ready!" }
+                else showErr("Clone", msg)
+            }}
+        }}
     }
 
     private val voiceInput = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
@@ -100,6 +114,17 @@ class MainActivity : AppCompatActivity() {
 
     private fun refreshTemplates() {
         binding.templateContainer.removeAllViews()
+        binding.templateContainer.addView(Button(this).apply {
+            text = "Link Clone"; textSize = 11f; setTextColor(Color.WHITE); setBackgroundColor(Color.parseColor("#FE2C55"))
+            setOnClickListener {
+                val input = EditText(this@MainActivity).apply { hint = "Paste TikTok Video Link Here" }
+                AlertDialog.Builder(this@MainActivity).setTitle("Clone Any TikTok Video").setView(input)
+                    .setPositiveButton("Select My Photo") { _, _ ->
+                        val url = input.text.toString().trim()
+                        if (url.isNotEmpty()) { pendingCloneUrl = url; pickClonePhoto.launch("image/*") }
+                    }.setNegativeButton("Cancel", null).show()
+            }
+        })
         binding.templateContainer.addView(Button(this).apply { text = "AI Key"; textSize = 11f; setTextColor(Color.BLACK); setBackgroundColor(Color.YELLOW); setOnClickListener { openKeyDialog() } })
         binding.templateContainer.addView(Button(this).apply { text = "+ Upload"; textSize = 11f; setTextColor(Color.BLACK); setBackgroundColor(Color.GREEN); setOnClickListener { openUploadDialog() } })
         for (t in TemplateStore.publicTemplates) {
@@ -126,20 +151,25 @@ class MainActivity : AppCompatActivity() {
 
     private fun runSpin(i1: String, i2: String, prompt: String) {
         val out = File(cacheDir, "CinemaSpin_${System.currentTimeMillis()}.mp4")
-        binding.exportOverlay.visibility = View.VISIBLE; binding.tvStatus.text = "Rendering 1080p Cinema AI..."
+        binding.exportOverlay.visibility = View.VISIBLE
+        binding.tvStatus.text = "Rendering 1080p Cinema AI..."
         aiManager.processSteeringTransition(i1, i2, out.absolutePath, prompt) { ok, msg -> runOnUiThread {
-            binding.exportOverlay.visibility = View.GONE; if (ok) { outFile = out; binding.tvPlaceholder.visibility = View.GONE; binding.videoPreview.setVideoPath(out.absolutePath); binding.videoPreview.start(); binding.btnShareTikTok.isEnabled = true; binding.tvStatus.text = "1080p Cinema Video Ready!" }
-            binding.exportOverlay.visibility = View.GONE; else showErr("Spin", msg)
+            binding.exportOverlay.visibility = View.GONE
+            if (ok) { outFile = out; binding.tvPlaceholder.visibility = View.GONE; binding.videoPreview.setVideoPath(out.absolutePath); binding.videoPreview.start(); binding.btnShareTikTok.isEnabled = true; binding.tvStatus.text = "1080p Cinema Video Ready!" }
+            else showErr("Spin", msg)
         }}
     }
 
     private fun runTpl(type: String) {
         val inp = videoPath ?: run { Toast.makeText(this, "Pick Video", Toast.LENGTH_SHORT).show(); return }
+
         val out = File(cacheDir, "CinemaHD_${System.currentTimeMillis()}.mp4")
-        binding.exportOverlay.visibility = View.VISIBLE; binding.tvStatus.text = "Rendering 1080p Cinema HD..."
+        binding.exportOverlay.visibility = View.VISIBLE
+        binding.tvStatus.text = "Rendering 1080p Cinema HD..."
         aiManager.processTemplate(inp, out.absolutePath, type) { ok, msg -> runOnUiThread {
-            binding.exportOverlay.visibility = View.GONE; if (ok) { outFile = out; binding.videoPreview.setVideoPath(out.absolutePath); binding.videoPreview.start(); binding.btnShareTikTok.isEnabled = true; binding.tvStatus.text = "1080p Cinema Video Ready!" }
-            binding.exportOverlay.visibility = View.GONE; else showErr("Tpl", msg)
+            binding.exportOverlay.visibility = View.GONE
+            if (ok) { outFile = out; binding.tvPlaceholder.visibility = View.GONE; binding.videoPreview.setVideoPath(out.absolutePath); binding.videoPreview.start(); binding.btnShareTikTok.isEnabled = true; binding.tvStatus.text = "1080p Cinema Video Ready!" }
+            else showErr("Tpl", msg)
         }}
     }
 }
