@@ -101,6 +101,14 @@ class MainActivity : AppCompatActivity() {
             ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.RECORD_AUDIO), 101)
 
         binding.cardNewVideo.setOnClickListener { pendingAutoTpl = null; pickMedia.launch(arrayOf("video/*", "image/*")) }
+        binding.homePhoto.setOnClickListener { pendingAutoTpl = null; pickMedia.launch(arrayOf("image/*")) }
+        binding.homeVoice.setOnClickListener { startMic() }
+        binding.homeClone.setOnClickListener { openCloneDialog() }
+        binding.homeSpin.setOnClickListener { lastVoicePrompt = ""; pickTwoImages.launch("image/*") }
+        binding.navEdit.setOnClickListener { if (mediaPath != null) { binding.homeScreenContainer.visibility = View.GONE; binding.editorScreenContainer.visibility = View.VISIBLE } else pickMedia.launch(arrayOf("video/*", "image/*")) }
+        binding.navTemplates.setOnClickListener { binding.etSearchTemplate.requestFocus() }
+        binding.navAiLab.setOnClickListener { openGenerateMenu() }
+        binding.navMe.setOnClickListener { openAccountDialog() }
         binding.btnHomeAccount.setOnClickListener { openAccountDialog() }
         binding.btnBackHome.setOnClickListener { binding.editorScreenContainer.visibility = View.GONE; binding.homeScreenContainer.visibility = View.VISIBLE }
         binding.btnPlayPause.setOnClickListener { if (binding.videoPreview.isPlaying) binding.videoPreview.pause() else binding.videoPreview.start() }
