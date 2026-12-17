@@ -8,7 +8,7 @@
     <application
         android:name=".ProMaxApp"
         android:allowBackup="true"
-        android:icon="@android:drawable/ic_media_play"
+        android:icon="@mipmap/ic_launcher"
         android:label="AI Editing Pro Max"
         android:supportsRtl="true"
         android:theme="@style/Theme.Material3.Dark.NoActionBar">
