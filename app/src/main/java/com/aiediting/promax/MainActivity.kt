@@ -3,6 +3,7 @@ import android.Manifest
 import android.app.AlertDialog
 import android.content.*
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.net.Uri
 import android.os.*
@@ -14,6 +15,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.aiediting.promax.databinding.ActivityMainBinding
+import com.google.android.material.button.MaterialButton
 import java.io.File
 import java.util.Locale
 
@@ -29,7 +31,7 @@ class MainActivity : AppCompatActivity() {
         uri?.let { aiManager.copyUriToTempFile(it, "vid")?.let { f ->
             videoPath = f.absolutePath; binding.tvPlaceholder.visibility = View.GONE
             binding.videoPreview.setVideoPath(videoPath); binding.videoPreview.start()
-            binding.tvStatus.text = "HD Video Ready!"
+            binding.tvStatus.text = "Video Loaded! Pick a Template below."
         }}
     }
 
@@ -84,18 +86,36 @@ class MainActivity : AppCompatActivity() {
             ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.RECORD_AUDIO), 101)
 
         binding.btnThreeLines.setOnClickListener {
-            val err = ProMaxApp.errorLogs.joinToString("\n---\n").ifEmpty { "No Errors! Cinema 1080p Engine Active." }
-            AlertDialog.Builder(this).setTitle("Error & API Settings").setMessage(err)
+            val err = ProMaxApp.errorLogs.joinToString("\n---\n").ifEmpty { "No Errors! 1080p Cinema Studio Active." }
+            AlertDialog.Builder(this).setTitle("Studio Diagnostics").setMessage(err)
                 .setPositiveButton("Set AI Key") { _, _ -> openKeyDialog() }
                 .setNeutralButton("Copy") { _, _ -> (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Err", err)) }
                 .setNegativeButton("Close", null).show()
         }
+        binding.btnHelpGuide.setOnClickListener { showUrduHelpDialog() }
         binding.btnTikTokLogin.setOnClickListener { Toast.makeText(this, "TikTok Connected!", Toast.LENGTH_SHORT).show() }
         binding.btnSelectVideo.setOnClickListener { pickVideo.launch("video/*") }
         binding.btnVoice.setOnClickListener {
             val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply { putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM); putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault()) }
             try { voiceInput.launch(i) } catch (e: Exception) { showErr("Mic", e.toString()) }
         }
+
+        binding.btnToolClone.setOnClickListener {
+            val input = EditText(this).apply { hint = "Paste TikTok Video Link Here" }
+            AlertDialog.Builder(this).setTitle("Clone Any TikTok Video").setView(input)
+                .setPositiveButton("Select My Photo") { _, _ ->
+                    val url = input.text.toString().trim()
+                    if (url.isNotEmpty()) { pendingCloneUrl = url; pickClonePhoto.launch("image/*") }
+                }.setNegativeButton("Cancel", null).show()
+        }
+        binding.btnToolSpin.setOnClickListener {
+            lastVoicePrompt = ""
+            Toast.makeText(this, "Select 2 Images for Spin Transition", Toast.LENGTH_SHORT).show()
+            pickTwoImages.launch("image/*")
+        }
+        binding.btnToolKey.setOnClickListener { openKeyDialog() }
+        binding.btnToolUpload.setOnClickListener { openUploadDialog() }
+
         refreshTemplates()
         binding.btnShareTikTok.setOnClickListener {
             outFile?.let { f ->
@@ -103,6 +123,29 @@ class MainActivity : AppCompatActivity() {
                 catch (e: Exception) { Toast.makeText(this, "Saved: ${f.name}", Toast.LENGTH_LONG).show() }
             }
         }
+    }
+
+    private fun showUrduHelpDialog() {
+        val guide = "AI Editing Pro Max استعمال کرنے کا مکمل طریقہ (اردو گائیڈ):\n\n" +
+            "1. نئی ویڈیو ایڈٹ کریں (New Project):\n" +
+            "نیلے رنگ کے 'New Project' بٹن پر کلک کریں اور گیلری سے کوئی بھی ویڈیو چنیں، پھر نیچے دیے گئے ٹیمپلیٹس پر ہاتھ لگائیں۔\n\n" +
+            "2. بول کر ویڈیو بنائیں (Voice AI Edit):\n" +
+            "جامنی رنگ کے 'Voice AI Edit' بٹن کو دبائیں اور اپنی زبان (اردو، پنجابی یا انگلش) میں بولیں:\n" +
+            "- ویڈیو کو سلو موشن کر دو\n" +
+            "- اسٹیئرنگ گھما کر دن سے رات کر دو\n" +
+            "- ویڈیو کو سنیما ایچ ڈی بنا دو\n\n" +
+            "3. ٹک ٹاک لنک سے ویڈیو کلون کریں (Link Clone):\n" +
+            "ٹک ٹاک ویڈیو کا لنک کاپی کریں، 'Link Clone' دبا کر پیسٹ کریں اور اپنی تصویر چنیں—بالکل ویسی ویڈیو بن جائے گی۔\n\n" +
+            "4. اسٹیئرنگ وہیل ٹرانزیشن (Spin AI):\n" +
+            "'Spin AI' دبائیں اور گیلری سے 2 تصاویر (دن اور رات والی) چنیں۔\n\n" +
+            "5. کوئی مسئلہ آئے تو کیا کریں؟ (☰ مینو):\n" +
+            "اوپر بائیں کونے میں '☰' پر کلک کر کے ایرر رپورٹ دیکھیں یا Cloud AI Key لگائیں۔"
+
+        AlertDialog.Builder(this)
+            .setTitle("ویڈیو ایڈیٹنگ رہنمائی (Urdu Guide)")
+            .setMessage(guide)
+            .setPositiveButton("سمجھ آ گیا", null)
+            .show()
     }
 
     private fun openKeyDialog() {
@@ -114,30 +157,33 @@ class MainActivity : AppCompatActivity() {
 
     private fun refreshTemplates() {
         binding.templateContainer.removeAllViews()
-        binding.templateContainer.addView(Button(this).apply {
-            text = "Link Clone"; textSize = 11f; setTextColor(Color.WHITE); setBackgroundColor(Color.parseColor("#FE2C55"))
-            setOnClickListener {
-                val input = EditText(this@MainActivity).apply { hint = "Paste TikTok Video Link Here" }
-                AlertDialog.Builder(this@MainActivity).setTitle("Clone Any TikTok Video").setView(input)
-                    .setPositiveButton("Select My Photo") { _, _ ->
-                        val url = input.text.toString().trim()
-                        if (url.isNotEmpty()) { pendingCloneUrl = url; pickClonePhoto.launch("image/*") }
-                    }.setNegativeButton("Cancel", null).show()
-            }
-        })
-        binding.templateContainer.addView(Button(this).apply { text = "AI Key"; textSize = 11f; setTextColor(Color.BLACK); setBackgroundColor(Color.YELLOW); setOnClickListener { openKeyDialog() } })
-        binding.templateContainer.addView(Button(this).apply { text = "+ Upload"; textSize = 11f; setTextColor(Color.BLACK); setBackgroundColor(Color.GREEN); setOnClickListener { openUploadDialog() } })
         for (t in TemplateStore.publicTemplates) {
-            binding.templateContainer.addView(Button(this).apply {
-                text = t.title; textSize = 11f; setTextColor(Color.WHITE); setBackgroundColor(Color.parseColor("#1F2430"))
-                setOnClickListener { lastVoicePrompt = ""; if (t.styleCode == "STEERING_SPIN") pickTwoImages.launch("image/*") else runTpl(t.styleCode) }
-            })
+            val cardBtn = MaterialButton(this).apply {
+                text = "${t.title}\n${t.creator} • ${t.badge}"
+                textSize = 11f
+                isAllCaps = false
+                setTextColor(Color.WHITE)
+                backgroundTintList = ColorStateList.valueOf(Color.parseColor("#141824"))
+                strokeColor = ColorStateList.valueOf(Color.parseColor("#2A3147"))
+                strokeWidth = 2
+                cornerRadius = 28
+                setPadding(32, 18, 32, 18)
+                val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                lp.setMargins(0, 0, 16, 0)
+                layoutParams = lp
+                setOnClickListener {
+                    lastVoicePrompt = ""
+
+                    if (t.styleCode == "STEERING_SPIN") pickTwoImages.launch("image/*") else runTpl(t.styleCode)
+                }
+            }
+            binding.templateContainer.addView(cardBtn)
         }
     }
 
     private fun openUploadDialog() {
         val input = EditText(this).apply { hint = "Template Name" }
-        AlertDialog.Builder(this).setTitle("Publish Template").setView(input)
+        AlertDialog.Builder(this).setTitle("Publish Creator Template").setView(input)
             .setPositiveButton("Publish") { _, _ ->
                 val name = input.text.toString().trim()
                 if (name.isNotEmpty() && SafetyGuard.isPromptSafe(name)) { TemplateStore.addUserTemplate(name, "@You", "CINEMA_PRO"); refreshTemplates() }
@@ -161,8 +207,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun runTpl(type: String) {
-        val inp = videoPath ?: run { Toast.makeText(this, "Pick Video", Toast.LENGTH_SHORT).show(); return }
-
+        val inp = videoPath ?: run { Toast.makeText(this, "Pick Video from New Project", Toast.LENGTH_SHORT).show(); return }
         val out = File(cacheDir, "CinemaHD_${System.currentTimeMillis()}.mp4")
         binding.exportOverlay.visibility = View.VISIBLE
         binding.tvStatus.text = "Rendering 1080p Cinema HD..."

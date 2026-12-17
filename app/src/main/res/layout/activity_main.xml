@@ -1,27 +1,114 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="#090A10" android:padding="14dp">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-        <Button android:id="@+id/btnThreeLines" android:layout_width="46dp" android:layout_height="40dp" android:text="☰" android:textSize="18sp" android:textColor="#00F2EA" android:backgroundTint="#181B26" android:padding="0dp" android:layout_marginEnd="8dp" />
-        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="AI Editing Pro Max" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold" />
-        <Button android:id="@+id/btnTikTokLogin" android:layout_width="wrap_content" android:layout_height="36dp" android:text="TikTok" android:textSize="11sp" android:backgroundTint="#FE2C55" android:textColor="#FFFFFF" />
-    </LinearLayout>
-    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="10dp" android:background="#12151E">
-        <VideoView android:id="@+id/videoPreview" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_gravity="center" />
-        <TextView android:id="@+id/tvPlaceholder" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:text="ویڈیو منتخب کریں • Cinema 1080p Ready" android:textColor="#9CA3AF" />
-        <LinearLayout android:id="@+id/exportOverlay" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#E6090A12" android:gravity="center" android:orientation="vertical" android:padding="24dp" android:visibility="gone">
-            <ProgressBar android:layout_width="68dp" android:layout_height="68dp" android:indeterminateTint="#00F2EA" />
-            <TextView android:id="@+id/tvExportTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="✨ AI Cinema 1080p Rendering" android:textColor="#00F2EA" android:textSize="18sp" android:textStyle="bold" />
-            <TextView android:id="@+id/tvExportSub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="شیشے جیسی صاف کوالٹی تیار ہو رہی ہے • اسکرین بند نہ کریں" android:textColor="#E5E7EB" android:textSize="12sp" />
-            <ProgressBar android:id="@+id/exportProgressBar" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="10dp" android:layout_marginTop="18dp" android:max="100" android:progress="45" android:progressTint="#FE2C55" android:progressBackgroundTint="#1F2937" />
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:fillViewport="true" android:background="#07080C">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:paddingTop="32dp" android:paddingHorizontal="16dp" android:paddingBottom="16dp">
+
+        <!-- SECTION 1: TOP STUDIO BAR WITH URDU HELP BUTTON -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="48dp" android:orientation="horizontal" android:gravity="center_vertical">
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnThreeLines" android:layout_width="42dp" android:layout_height="42dp"
+                android:text="☰" android:textSize="18sp" android:textColor="#00F2EA"
+                app:backgroundTint="#131622" app:strokeColor="#23293D" app:strokeWidth="1dp"
+                app:cornerRadius="14dp" android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp" />
+
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="10dp" android:orientation="vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="AI Editing Pro Max" android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="1080p Cinema Studio" android:textColor="#00F2EA" android:textSize="10sp" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnHelpGuide" android:layout_width="wrap_content" android:layout_height="38dp"
+                android:layout_marginEnd="6dp" android:text="❓ مدد" android:textSize="12sp" android:textStyle="bold"
+                android:textColor="#00F2EA" app:backgroundTint="#141824" app:strokeColor="#00F2EA" app:strokeWidth="1dp"
+                app:cornerRadius="18dp" android:insetTop="0dp" android:insetBottom="0dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnTikTokLogin" android:layout_width="wrap_content" android:layout_height="38dp"
+                android:text="🎵 TikTok" android:textSize="12sp" android:textStyle="bold" android:textColor="#FFFFFF"
+                app:backgroundTint="#FE2C55" app:cornerRadius="18dp" android:insetTop="0dp" android:insetBottom="0dp" />
         </LinearLayout>
-    </FrameLayout>
-    <TextView android:id="@+id/tvStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="تیار ہے (Tap ☰ for Diagnostics)" android:textColor="#00F2EA" android:textSize="12sp" />
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="8dp">
-        <Button android:id="@+id/btnSelectVideo" android:layout_width="0dp" android:layout_height="46dp" android:layout_weight="1" android:text="📁 ویڈیو چنیں" android:backgroundTint="#252836" android:textColor="#FFFFFF" android:layout_marginEnd="5dp" />
-        <Button android:id="@+id/btnVoice" android:layout_width="0dp" android:layout_height="46dp" android:layout_weight="1" android:text="🎙️ بول کر ایڈٹ" android:backgroundTint="#6C5CE7" android:textColor="#FFFFFF" android:layout_marginStart="5dp" />
+
+        <!-- SECTION 2: CINEMA PREVIEW STAGE -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent" android:layout_height="250dp" android:layout_marginTop="14dp"
+            app:cardBackgroundColor="#0F121B" app:cardCornerRadius="22dp" app:strokeColor="#22283A" app:strokeWidth="1.5dp">
+
+            <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+                <VideoView android:id="@+id/videoPreview" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_gravity="center" />
+
+                <LinearLayout android:id="@+id/tvPlaceholder" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical" android:padding="16dp">
+                    <ImageView android:layout_width="64dp" android:layout_height="64dp" android:src="@drawable/ic_launcher_fg" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="نیا سنیماٹک پراجیکٹ شروع کریں" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="No Watermark • Face-Lock AI • 60fps HD" android:textColor="#9CA3AF" android:textSize="11sp" />
+                </LinearLayout>
+
+                <!-- Glowing Neon Export Screen -->
+                <LinearLayout android:id="@+id/exportOverlay" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#F207080D" android:gravity="center" android:orientation="vertical" android:padding="20dp" android:visibility="gone">
+                    <ProgressBar android:layout_width="58dp" android:layout_height="58dp" android:indeterminateTint="#00F2EA" />
+                    <TextView android:id="@+id/tvExportTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="✨ AI Cinema 1080p Rendering" android:textColor="#00F2EA" android:textSize="16sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/tvExportSub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="شیشے جیسی صاف کوالٹی تیار ہو رہی ہے • اسکرین بند نہ کریں" android:textColor="#D1D5DB" android:textSize="11sp" />
+                    <ProgressBar android:id="@+id/exportProgressBar" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="8dp" android:layout_marginTop="14dp" android:max="100" android:progress="55" android:progressTint="#FE2C55" android:progressBackgroundTint="#1F2937" />
+                </LinearLayout>
+            </FrameLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Status Pill -->
+        <TextView android:id="@+id/tvStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:background="#111520" android:paddingVertical="8dp" android:paddingHorizontal="12dp" android:gravity="center" android:text="✨ تیار ہے! رہنمائی کے لیے اوپر ❓ مدد دبائیں" android:textColor="#00F2EA" android:textSize="12sp" />
+
+        <!-- SECTION 3: PRIMARY HERO BUTTONS -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="12dp">
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSelectVideo" android:layout_width="0dp" android:layout_height="56dp" android:layout_weight="1" android:layout_marginEnd="6dp"
+                android:text="🎬 New Project" android:textSize="14sp" android:textStyle="bold" android:textColor="#07080C" app:backgroundTint="#00F2EA" app:cornerRadius="16dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnVoice" android:layout_width="0dp" android:layout_height="56dp" android:layout_weight="1" android:layout_marginStart="6dp"
+                android:text="🎙️ Voice AI Edit" android:textSize="14sp" android:textStyle="bold" android:textColor="#FFFFFF" app:backgroundTint="#7C3AED" app:cornerRadius="16dp" />
+        </LinearLayout>
+
+        <!-- SECTION 4: 4 SEPARATE SMART AI TOOLS -->
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="⚡ Smart AI Tools (الگ الگ فیچرز)" android:textColor="#E5E7EB" android:textSize="13sp" android:textStyle="bold" />
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="8dp">
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnToolClone" android:layout_width="0dp" android:layout_height="54dp" android:layout_weight="1" android:layout_marginEnd="5dp"
+                android:text="🔗
+Link Clone" android:textSize="10.5sp" android:isAllCaps="false" android:textColor="#FFFFFF"
+                app:backgroundTint="#181C2A" app:strokeColor="#FE2C55" app:strokeWidth="1dp" app:cornerRadius="14dp" android:padding="4dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnToolSpin" android:layout_width="0dp" android:layout_height="54dp" android:layout_weight="1" android:layout_marginHorizontal="4dp"
+                android:text="🎡
+Spin AI" android:textSize="10.5sp" android:isAllCaps="false" android:textColor="#FFFFFF"
+                app:backgroundTint="#181C2A" app:strokeColor="#00F2EA" app:strokeWidth="1dp" app:cornerRadius="14dp" android:padding="4dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnToolKey" android:layout_width="0dp" android:layout_height="54dp" android:layout_weight="1" android:layout_marginHorizontal="4dp"
+                android:text="🔑
+AI Key" android:textSize="10.5sp" android:isAllCaps="false" android:textColor="#FACC15"
+                app:backgroundTint="#181C2A" app:strokeColor="#FACC15" app:strokeWidth="1dp" app:cornerRadius="14dp" android:padding="4dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnToolUpload" android:layout_width="0dp" android:layout_height="54dp" android:layout_weight="1" android:layout_marginStart="5dp"
+                android:text="➕
+Publish" android:textSize="10.5sp" android:isAllCaps="false" android:textColor="#10B981"
+                app:backgroundTint="#181C2A" app:strokeColor="#10B981" app:strokeWidth="1dp" app:cornerRadius="14dp" android:padding="4dp" />
+        </LinearLayout>
+
+        <!-- SECTION 5: VIRAL TEMPLATES -->
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="🔥 Trending Viral Templates" android:textColor="#E5E7EB" android:textSize="13sp" android:textStyle="bold" />
+        <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:scrollbars="none">
+            <LinearLayout android:id="@+id/templateContainer" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" />
+        </HorizontalScrollView>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnShareTikTok" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="16dp"
+            android:text="🚀 Export &amp; Post to TikTok (1080p HD)" android:textSize="14sp" android:textStyle="bold" android:textColor="#FFFFFF"
+            app:backgroundTint="#161A26" app:strokeColor="#00F2EA" app:strokeWidth="1.5dp" app:cornerRadius="16dp" android:enabled="false" />
+
     </LinearLayout>
-    <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:scrollbars="none">
-        <LinearLayout android:id="@+id/templateContainer" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" />
-    </HorizontalScrollView>
-    <Button android:id="@+id/btnShareTikTok" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="10dp" android:text="🎵 Post to TikTok (HD)" android:backgroundTint="#00F2EA" android:textColor="#000000" android:textStyle="bold" android:enabled="false" />
-</LinearLayout>
+</ScrollView>
