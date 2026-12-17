@@ -126,20 +126,20 @@ class MainActivity : AppCompatActivity() {
 
     private fun runSpin(i1: String, i2: String, prompt: String) {
         val out = File(cacheDir, "CinemaSpin_${System.currentTimeMillis()}.mp4")
-        binding.tvStatus.text = "Rendering 1080p Cinema AI..."
+        binding.exportOverlay.visibility = View.VISIBLE; binding.tvStatus.text = "Rendering 1080p Cinema AI..."
         aiManager.processSteeringTransition(i1, i2, out.absolutePath, prompt) { ok, msg -> runOnUiThread {
-            if (ok) { outFile = out; binding.tvPlaceholder.visibility = View.GONE; binding.videoPreview.setVideoPath(out.absolutePath); binding.videoPreview.start(); binding.btnShareTikTok.isEnabled = true; binding.tvStatus.text = "1080p Cinema Video Ready!" }
-            else showErr("Spin", msg)
+            binding.exportOverlay.visibility = View.GONE; if (ok) { outFile = out; binding.tvPlaceholder.visibility = View.GONE; binding.videoPreview.setVideoPath(out.absolutePath); binding.videoPreview.start(); binding.btnShareTikTok.isEnabled = true; binding.tvStatus.text = "1080p Cinema Video Ready!" }
+            binding.exportOverlay.visibility = View.GONE; else showErr("Spin", msg)
         }}
     }
 
     private fun runTpl(type: String) {
         val inp = videoPath ?: run { Toast.makeText(this, "Pick Video", Toast.LENGTH_SHORT).show(); return }
         val out = File(cacheDir, "CinemaHD_${System.currentTimeMillis()}.mp4")
-        binding.tvStatus.text = "Rendering 1080p Cinema HD..."
+        binding.exportOverlay.visibility = View.VISIBLE; binding.tvStatus.text = "Rendering 1080p Cinema HD..."
         aiManager.processTemplate(inp, out.absolutePath, type) { ok, msg -> runOnUiThread {
-            if (ok) { outFile = out; binding.videoPreview.setVideoPath(out.absolutePath); binding.videoPreview.start(); binding.btnShareTikTok.isEnabled = true; binding.tvStatus.text = "1080p Cinema Video Ready!" }
-            else showErr("Tpl", msg)
+            binding.exportOverlay.visibility = View.GONE; if (ok) { outFile = out; binding.videoPreview.setVideoPath(out.absolutePath); binding.videoPreview.start(); binding.btnShareTikTok.isEnabled = true; binding.tvStatus.text = "1080p Cinema Video Ready!" }
+            binding.exportOverlay.visibility = View.GONE; else showErr("Tpl", msg)
         }}
     }
 }

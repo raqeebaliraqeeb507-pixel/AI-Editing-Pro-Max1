@@ -1,25 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://android.com"
-    android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:background="#0B0C10" android:padding="14dp">
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="#090A10" android:padding="14dp">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-        <Button android:id="@+id/btnThreeLines" android:layout_width="46dp" android:layout_height="40dp" android:text="☰" android:textSize="18sp" android:textColor="#00F2EA" android:backgroundTint="#1F2430" android:padding="0dp" android:layout_marginEnd="8dp" />
+        <Button android:id="@+id/btnThreeLines" android:layout_width="46dp" android:layout_height="40dp" android:text="☰" android:textSize="18sp" android:textColor="#00F2EA" android:backgroundTint="#181B26" android:padding="0dp" android:layout_marginEnd="8dp" />
         <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="AI Editing Pro Max" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold" />
-        <Button android:id="@+id/btnPublishTpl" android:layout_width="wrap_content" android:layout_height="36dp" android:text="+ Upload" android:textSize="11sp" android:backgroundTint="#10B981" android:textColor="#FFFFFF" android:layout_marginEnd="4dp" />
         <Button android:id="@+id/btnTikTokLogin" android:layout_width="wrap_content" android:layout_height="36dp" android:text="TikTok" android:textSize="11sp" android:backgroundTint="#FE2C55" android:textColor="#FFFFFF" />
     </LinearLayout>
-    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="10dp" android:background="#151821">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="10dp" android:background="#12151E">
         <VideoView android:id="@+id/videoPreview" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_gravity="center" />
-        <TextView android:id="@+id/tvPlaceholder" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:text="ویڈیو منتخب کریں • Anti-Crash + AI Ready" android:textColor="#9CA3AF" />
+        <TextView android:id="@+id/tvPlaceholder" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:text="ویڈیو منتخب کریں • Cinema 1080p Ready" android:textColor="#9CA3AF" />
+        <LinearLayout android:id="@+id/exportOverlay" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#E6090A12" android:gravity="center" android:orientation="vertical" android:padding="24dp" android:visibility="gone">
+            <ProgressBar android:layout_width="68dp" android:layout_height="68dp" android:indeterminateTint="#00F2EA" />
+            <TextView android:id="@+id/tvExportTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="✨ AI Cinema 1080p Rendering" android:textColor="#00F2EA" android:textSize="18sp" android:textStyle="bold" />
+            <TextView android:id="@+id/tvExportSub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="شیشے جیسی صاف کوالٹی تیار ہو رہی ہے • اسکرین بند نہ کریں" android:textColor="#E5E7EB" android:textSize="12sp" />
+            <ProgressBar android:id="@+id/exportProgressBar" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="10dp" android:layout_marginTop="18dp" android:max="100" android:progress="45" android:progressTint="#FE2C55" android:progressBackgroundTint="#1F2937" />
+        </LinearLayout>
     </FrameLayout>
-    <TextView android:id="@+id/tvStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="تیار ہے (No Watermark • Face-Lock Active)" android:textColor="#00F2EA" android:textSize="12sp" />
+    <TextView android:id="@+id/tvStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="تیار ہے (Tap ☰ for Diagnostics)" android:textColor="#00F2EA" android:textSize="12sp" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="8dp">
         <Button android:id="@+id/btnSelectVideo" android:layout_width="0dp" android:layout_height="46dp" android:layout_weight="1" android:text="📁 ویڈیو چنیں" android:backgroundTint="#252836" android:textColor="#FFFFFF" android:layout_marginEnd="5dp" />
         <Button android:id="@+id/btnVoice" android:layout_width="0dp" android:layout_height="46dp" android:layout_weight="1" android:text="🎙️ بول کر ایڈٹ" android:backgroundTint="#6C5CE7" android:textColor="#FFFFFF" android:layout_marginStart="5dp" />
     </LinearLayout>
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="🔥 Trending 1-Click Creator Templates:" android:textColor="#F3F4F6" android:textSize="13sp" android:textStyle="bold" />
-    <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:scrollbars="none">
+    <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:scrollbars="none">
         <LinearLayout android:id="@+id/templateContainer" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" />
     </HorizontalScrollView>
-    <Button android:id="@+id/btnShareTikTok" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="10dp" android:text="🎵 Post to TikTok (With App Badge)" android:backgroundTint="#00F2EA" android:textColor="#000000" android:textStyle="bold" android:enabled="false" />
+    <Button android:id="@+id/btnShareTikTok" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="10dp" android:text="🎵 Post to TikTok (HD)" android:backgroundTint="#00F2EA" android:textColor="#000000" android:textStyle="bold" android:enabled="false" />
 </LinearLayout>
