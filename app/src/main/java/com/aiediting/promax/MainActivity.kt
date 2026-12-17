@@ -117,16 +117,16 @@ class MainActivity : AppCompatActivity() {
         binding.btnTrackAddAudio.setOnClickListener { pickAudio.launch("audio/*") }
         binding.btnTrackAddText.setOnClickListener { openTextDialog() }
 
-        binding.toolEdit.setOnClickListener { openEditMenu() }
+        binding.toolEdit.setOnClickListener { showSubTools(listOf("Split/Trim" to { openTrimDialog() }, "Speed (0.25x-2x)" to { openSpeedDialog() }, "Duplicate 2x" to { runStudioTool("DUPLICATE", "", "Duplicated 2x") }, "Rotate 90°" to { runAdvEdit("ROTATE", "", "", "Rotated 90°") }, "Mirror Flip" to { runAdvEdit("FLIP", "", "", "Flipped") })) }
         binding.toolViralHook.setOnClickListener { runStudioTool("VIRAL_HOOK", "", "3s Viral Hook") }
         binding.toolVoiceDub.setOnClickListener { openVoiceDubMenu() }
         binding.toolFaceGlow.setOnClickListener { runStudioTool("8K_FACE_GLOW", "", "8K Face Glow") }
         binding.toolFilters.setOnClickListener { togglePanel(binding.panelFilters) }
         binding.toolAdjust.setOnClickListener { togglePanel(binding.panelAdjust) }
-        binding.toolText.setOnClickListener { openTextDialog() }
-        binding.toolAudio.setOnClickListener { pickAudio.launch("audio/*") }
+        binding.toolText.setOnClickListener { showSubTools(listOf("White Text" to { openTextDialog() }, "Gold Text" to { runAdvEdit("COLOR_TEXT", "AI PRO MAX", "yellow", "Gold Text") }, "Neon Text" to { runAdvEdit("COLOR_TEXT", "TRENDING 2026", "cyan", "Neon Text") }, "King Badge" to { runAdvEdit("COLOR_TEXT", "KING EDITION", "gold", "King Badge") })) }
+        binding.toolAudio.setOnClickListener { showSubTools(listOf("Pick Music" to { pickAudio.launch("audio/*") }, "Deep Voice" to { runStudioTool("DEEP_VOICE", "", "Deep Voice") }, "Funny Voice" to { runStudioTool("CHIPMUNK_VOICE", "", "Funny Voice") }, "Mute Video" to { runStudioTool("MUTE", "", "Muted") })) }
         binding.toolGenMedia.setOnClickListener { openGenerateMenu() }
-        binding.toolBg.setOnClickListener { runStudioTool("BLUR_BG", "", "Blur Background") }
+        binding.toolBg.setOnClickListener { showSubTools(listOf("Blur BG" to { runStudioTool("BLUR_BG", "", "Blur Background") }, "9:16 TikTok" to { runStudioTool("RATIO_9_16", "", "9:16 TikTok") }, "16:9 YouTube" to { runAdvEdit("RATIO_16_9", "", "", "16:9 YouTube") }, "1:1 Insta" to { runStudioTool("RATIO_1_1", "", "1:1 Square") })) }
 
         binding.btnApplyAdjust.setOnClickListener { applyCustomSettings() }
         binding.btnPublishEdit.setOnClickListener { publishCurrentEditAsTemplate() }
@@ -164,6 +164,44 @@ class MainActivity : AppCompatActivity() {
                     }.setNegativeButton("Done", null).show()
             }
         }
+    }
+
+    private fun showSubTools(items: List<Pair<String, () -> Unit>>) {
+        binding.panelFilters.visibility = View.GONE
+        binding.panelAdjust.visibility = View.GONE
+        binding.subToolBarContainer.removeAllViews()
+        for ((title, action) in items) {
+            val btn = MaterialButton(this).apply {
+                text = title; textSize = 11f; isAllCaps = false; setTextColor(Color.WHITE)
+                backgroundTintList = ColorStateList.valueOf(Color.parseColor("#1E2638"))
+                cornerRadius = 20
+                val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                lp.setMargins(0, 0, 10, 0); layoutParams = lp
+                setOnClickListener { action() }
+            }
+            binding.subToolBarContainer.addView(btn)
+        }
+        binding.subToolBarScroll.visibility = View.VISIBLE
+    }
+
+    private fun openTrimDialog() {
+        val layout = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(48, 20, 48, 10) }
+        val etStart = EditText(this).apply { hint = "Start Seconds (مثلاً: 0)"; setText("0") }
+        val etDur = EditText(this).apply { hint = "Duration Seconds (مثلاً: 5)"; setText("5") }
+        layout.addView(etStart); layout.addView(etDur)
+        AlertDialog.Builder(this).setTitle("Split / Trim Video").setView(layout)
+            .setPositiveButton("Trim Now") { _, _ ->
+                runAdvEdit("TRIM", etStart.text.toString().ifEmpty { "0" }, etDur.text.toString().ifEmpty { "5" }, "Trimmed")
+            }.setNegativeButton("Cancel", null).show()
+    }
+
+    private fun runAdvEdit(mode: String, p1: String, p2: String, label: String) {
+        val inp = outFile?.absolutePath ?: mediaPath ?: return
+        val out = File(cacheDir, "Adv_${System.currentTimeMillis()}.mp4")
+        binding.tvExportTitle.text = "Applying $label..."; binding.exportOverlay.visibility = View.VISIBLE
+        aiManager.applyAdvancedEdit(inp, out.absolutePath, mode, p1, p2) { ok, msg -> runOnUiThread {
+            binding.exportOverlay.visibility = View.GONE; if (ok) showFinalPreview(out, label) else showErr("Edit", msg)
+        }}
     }
 
     private fun openVoiceDubMenu() {

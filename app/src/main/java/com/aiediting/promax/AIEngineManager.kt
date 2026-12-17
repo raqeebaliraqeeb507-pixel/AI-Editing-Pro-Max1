@@ -193,4 +193,20 @@ class AIEngineManager(private val context: Context) {
         val cmd = "-y -i \"$videoPath\" -i \"$audioPath\" -map 0:v:0 -map 1:a:0 -shortest -c:v copy -c:a aac -b:a 192k \"$out\""
         FFmpegKit.executeAsync(cmd) { s -> if (ReturnCode.isSuccess(s.returnCode)) onDone(true, out) else onDone(false, s.failStackTrace ?: "Audio Error") }
     }
+
+    fun applyAdvancedEdit(inp: String, out: String, mode: String, p1: String = "", p2: String = "", onDone: (Boolean, String) -> Unit) {
+        val cmd = when (mode) {
+            "TRIM" -> "-y -ss $p1 -t $p2 -i \"$inp\" -c:v libx264 -preset ultrafast -pix_fmt yuv420p -crf 23 -c:a aac \"$out\""
+            "ROTATE" -> "-y -i \"$inp\" -vf \"transpose=1,scale=1080:-2\" -c:v libx264 -preset ultrafast -pix_fmt yuv420p -crf 23 -c:a copy \"$out\""
+            "FLIP" -> "-y -i \"$inp\" -vf \"hflip,scale=1080:-2\" -c:v libx264 -preset ultrafast -pix_fmt yuv420p -crf 23 -c:a copy \"$out\""
+            "COLOR_TEXT" -> {
+                val safe = p1.replace(":", " ").replace("'", "")
+                val col = p2.ifEmpty { "white" }
+                "-y -i \"$inp\" -vf \"scale=1080:-2,drawtext=text='$safe':fontcolor=$col:fontsize=58:box=1:boxcolor=black@0.7:boxborderw=16:x=(w-text_w)/2:y=h-280\" -c:v libx264 -preset ultrafast -pix_fmt yuv420p -crf 23 -c:a copy \"$out\""
+            }
+            "RATIO_16_9" -> "-y -i \"$inp\" -vf \"scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:black\" -c:v libx264 -preset ultrafast -pix_fmt yuv420p -crf 23 -c:a copy \"$out\""
+            else -> "-y -i \"$inp\" -c:v libx264 -preset ultrafast -pix_fmt yuv420p -crf 23 -c:a copy \"$out\""
+        }
+        FFmpegKit.executeAsync(cmd) { s -> if (ReturnCode.isSuccess(s.returnCode)) onDone(true, out) else onDone(false, s.allLogsAsString ?: "Edit Failed") }
+    }
 }
