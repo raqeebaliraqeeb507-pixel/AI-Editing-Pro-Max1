@@ -76,25 +76,25 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnToolClone" android:layout_width="0dp" android:layout_height="54dp" android:layout_weight="1" android:layout_marginEnd="5dp"
                 android:text="🔗
-Link Clone" android:textSize="10.5sp" android:isAllCaps="false" android:textColor="#FFFFFF"
+Link Clone" android:textSize="10.5sp" android:textAllCaps="false" android:textColor="#FFFFFF"
                 app:backgroundTint="#181C2A" app:strokeColor="#FE2C55" app:strokeWidth="1dp" app:cornerRadius="14dp" android:padding="4dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnToolSpin" android:layout_width="0dp" android:layout_height="54dp" android:layout_weight="1" android:layout_marginHorizontal="4dp"
                 android:text="🎡
-Spin AI" android:textSize="10.5sp" android:isAllCaps="false" android:textColor="#FFFFFF"
+Spin AI" android:textSize="10.5sp" android:textAllCaps="false" android:textColor="#FFFFFF"
                 app:backgroundTint="#181C2A" app:strokeColor="#00F2EA" app:strokeWidth="1dp" app:cornerRadius="14dp" android:padding="4dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnToolKey" android:layout_width="0dp" android:layout_height="54dp" android:layout_weight="1" android:layout_marginHorizontal="4dp"
                 android:text="🔑
-AI Key" android:textSize="10.5sp" android:isAllCaps="false" android:textColor="#FACC15"
+AI Key" android:textSize="10.5sp" android:textAllCaps="false" android:textColor="#FACC15"
                 app:backgroundTint="#181C2A" app:strokeColor="#FACC15" app:strokeWidth="1dp" app:cornerRadius="14dp" android:padding="4dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnToolUpload" android:layout_width="0dp" android:layout_height="54dp" android:layout_weight="1" android:layout_marginStart="5dp"
                 android:text="➕
-Publish" android:textSize="10.5sp" android:isAllCaps="false" android:textColor="#10B981"
+Publish" android:textSize="10.5sp" android:textAllCaps="false" android:textColor="#10B981"
                 app:backgroundTint="#181C2A" app:strokeColor="#10B981" app:strokeWidth="1dp" app:cornerRadius="14dp" android:padding="4dp" />
         </LinearLayout>
 
