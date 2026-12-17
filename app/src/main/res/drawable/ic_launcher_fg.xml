@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- 3D Shadow Layer -->
+    <path android:pathData="M30,28 L78,28 Q84,28 84,34 L84,78 Q84,84 78,84 L30,84 Q24,84 24,78 L24,34 Q24,28 30,28 Z" android:fillColor="#55000000"/>
+    <!-- 3D Glowing Frame -->
+    <path android:pathData="M28,25 L76,25 Q82,25 82,31 L82,75 Q82,81 76,81 L28,81 Q22,81 22,75 L22,31 Q22,25 28,25 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:startX="22" android:startY="25" android:endX="82" android:endY="81" android:type="linear">
+                <item android:offset="0.0" android:color="#00F2EA"/>
+                <item android:offset="0.5" android:color="#7C3AED"/>
+                <item android:offset="1.0" android:color="#FE2C55"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Inner 3D Dark Glass Card -->
+    <path android:pathData="M31,29 L73,29 Q78,29 78,34 L78,72 Q78,77 73,77 L31,77 Q26,77 26,72 L26,34 Q26,29 31,29 Z" android:fillColor="#121426"/>
+    <!-- 3D Cinematic Play Prism -->
+    <path android:pathData="M45,40 L67,53 L45,66 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:startX="45" android:startY="40" android:endX="67" android:endY="66" android:type="linear">
+                <item android:offset="0.0" android:color="#FFFFFF"/>
+                <item android:offset="0.6" android:color="#00F2EA"/>
+                <item android:offset="1.0" android:color="#38BDF8"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- AI Magic Sparkle Star Top-Right -->
+    <path android:pathData="M71,32 L73,37 L78,39 L73,41 L71,46 L69,41 L64,39 L69,37 Z" android:fillColor="#FDE047"/>
+    <!-- Small AI Sparkle -->
+    <path android:pathData="M35,64 L36,67 L39,68 L36,69 L35,72 L34,69 L31,68 L34,67 Z" android:fillColor="#00F2EA"/>
+</vector>
