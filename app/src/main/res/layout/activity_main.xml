@@ -1,24 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://android.com"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:background="#0D0E12" android:padding="16dp">
+    android:orientation="vertical" android:background="#0B0C10" android:padding="14dp">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="AI Editing Pro Max" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" />
-        <Button android:id="@+id/btnTikTokLogin" android:layout_width="wrap_content" android:layout_height="40dp" android:text="TikTok Login" android:backgroundTint="#FE2C55" android:textColor="#FFFFFF" />
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="AI Editing Pro Max" android:textColor="#FFFFFF" android:textSize="19sp" android:textStyle="bold" />
+        <Button android:id="@+id/btnPublishTpl" android:layout_width="wrap_content" android:layout_height="38dp" android:text="+ Upload Template" android:textSize="11sp" android:backgroundTint="#10B981" android:textColor="#FFFFFF" android:layout_marginEnd="6dp" />
+        <Button android:id="@+id/btnTikTokLogin" android:layout_width="wrap_content" android:layout_height="38dp" android:text="TikTok" android:textSize="11sp" android:backgroundTint="#FE2C55" android:textColor="#FFFFFF" />
     </LinearLayout>
-    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="12dp" android:background="#181A20">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="10dp" android:background="#151821">
         <VideoView android:id="@+id/videoPreview" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_gravity="center" />
-        <TextView android:id="@+id/tvPlaceholder" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:text="ویڈیو منتخب کریں یا بول کر ایڈٹ کریں" android:textColor="#8E92A4" />
+        <TextView android:id="@+id/tvPlaceholder" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:text="ویڈیو منتخب کریں • Offline + AI Ready" android:textColor="#9CA3AF" />
     </FrameLayout>
-    <TextView android:id="@+id/tvStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="تیار ہے (No Watermark • 1080p HD)" android:textColor="#00F2EA" android:textSize="13sp" />
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="10dp">
-        <Button android:id="@+id/btnSelectVideo" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:text="📁 ویڈیو چنیں" android:backgroundTint="#252836" android:textColor="#FFFFFF" android:layout_marginEnd="6dp" />
-        <Button android:id="@+id/btnVoice" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:text="🎙️ بول کر ایڈٹ" android:backgroundTint="#6C5CE7" android:textColor="#FFFFFF" android:layout_marginStart="6dp" />
-    </LinearLayout>
+    <TextView android:id="@+id/tvStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="تیار ہے (No Watermark • Face-Lock Active)" android:textColor="#00F2EA" android:textSize="12sp" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="8dp">
-        <Button android:id="@+id/btnFaceLock" android:layout_width="0dp" android:layout_height="46dp" android:layout_weight="1" android:text="🎭 3D FaceLock" android:textSize="11sp" android:backgroundTint="#1F222E" android:textColor="#FFFFFF" />
-        <Button android:id="@+id/btnSlowMo" android:layout_width="0dp" android:layout_height="46dp" android:layout_weight="1" android:text="⚡ Slow-Mo" android:textSize="11sp" android:backgroundTint="#1F222E" android:textColor="#FFFFFF" android:layout_marginHorizontal="4dp" />
-        <Button android:id="@+id/btnCyber" android:layout_width="0dp" android:layout_height="46dp" android:layout_weight="1" android:text="🌃 Cyberpunk" android:textSize="11sp" android:backgroundTint="#1F222E" android:textColor="#FFFFFF" />
+        <Button android:id="@+id/btnSelectVideo" android:layout_width="0dp" android:layout_height="46dp" android:layout_weight="1" android:text="📁 ویڈیو چنیں" android:backgroundTint="#252836" android:textColor="#FFFFFF" android:layout_marginEnd="5dp" />
+        <Button android:id="@+id/btnVoice" android:layout_width="0dp" android:layout_height="46dp" android:layout_weight="1" android:text="🎙️ بول کر ایڈٹ" android:backgroundTint="#6C5CE7" android:textColor="#FFFFFF" android:layout_marginStart="5dp" />
     </LinearLayout>
-    <Button android:id="@+id/btnShareTikTok" android:layout_width="match_parent" android:layout_height="50dp" android:layout_marginTop="10dp" android:text="🎵 Post to TikTok (With App Badge)" android:backgroundTint="#00F2EA" android:textColor="#000000" android:textStyle="bold" android:enabled="false" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="🔥 Trending 1-Click Creator Templates:" android:textColor="#F3F4F6" android:textSize="13sp" android:textStyle="bold" />
+    <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:scrollbars="none">
+        <LinearLayout android:id="@+id/templateContainer" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" />
+    </HorizontalScrollView>
+    <Button android:id="@+id/btnShareTikTok" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="10dp" android:text="🎵 Post to TikTok (With App Badge)" android:backgroundTint="#00F2EA" android:textColor="#000000" android:textStyle="bold" android:enabled="false" />
 </LinearLayout>
