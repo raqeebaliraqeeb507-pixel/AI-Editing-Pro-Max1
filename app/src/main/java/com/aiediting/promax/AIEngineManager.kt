@@ -107,8 +107,8 @@ class AIEngineManager(private val context: Context) {
     }
 
     private fun runOfflineSpin(i1: String, i2: String, out: String, onDone: (Boolean, String) -> Unit) {
-        val cmd = "-y -loop 1 -t 2.2 -i \"$i1\" -loop 1 -t 2.2 -i \"$i2\" -filter_complex \"[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,unsharp=5:5:1.0:5:5:0.0,eq=brightness=0.04:contrast=1.15:saturation=1.25[v0];[1:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,unsharp=5:5:1.0:5:5:0.0,eq=brightness=-0.06:contrast=1.28:saturation=1.35,colorbalance=rs=0.15:bs=-0.1[v1];[v0][v1]xfade=transition=radial:duration=0.6:offset=1.6,format=yuv420p[vout]\" -map \"[vout]\" -c:v libx264 -preset superfast -crf 18 -b:v 6M \"$out\""
-        FFmpegKit.executeAsync(cmd) { s -> if (ReturnCode.isSuccess(s.returnCode)) onDone(true, out) else onDone(false, s.failStackTrace ?: "Error") }
+        val cmd = "-y -loop 1 -t 2.2 -i \"$i1\" -loop 1 -t 2.2 -i \"$i2\" -filter_complex \"[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,unsharp=5:5:1.0:5:5:0.0,eq=brightness=0.04:contrast=1.15:saturation=1.25[v0];[1:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,unsharp=5:5:1.0:5:5:0.0,eq=brightness=-0.06:contrast=1.28:saturation=1.35,colorbalance=rs=0.15:bs=-0.1[v1];[v0][v1]xfade=transition=radial:duration=0.6:offset=1.6,format=yuv420p[vout]\" -map \"[vout]\" -c:v libx264 -preset ultrafast -pix_fmt yuv420p -crf 23 \"$out\""
+        FFmpegKit.executeAsync(cmd) { s -> if (ReturnCode.isSuccess(s.returnCode)) onDone(true, out) else onDone(false, s.allLogsAsString ?: "FFmpeg Failed") }
     }
 
     fun processLinkClone(tiktokUrl: String, userImgPath: String, out: String, onDone: (Boolean, String) -> Unit) {
@@ -123,7 +123,7 @@ class AIEngineManager(private val context: Context) {
                         client.newCall(Request.Builder().url(playUrl).build()).execute().use { vRes ->
                             vRes.body?.byteStream()?.use { inp -> FileOutputStream(refVideo).use { inp.copyTo(it) } }
                         }
-                        val cmd = "-y -loop 1 -t 5 -i \"$userImgPath\" -i \"${refVideo.absolutePath}\" -filter_complex \"[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,zoompan=z='min(zoom+0.002,1.25)':d=125:s=1080x1920[v]\" -map \"[v]\" -map \"1:a?\" -shortest -c:v libx264 -preset superfast -crf 18 -b:v 6M -c:a aac \"$out\""
+                        val cmd = "-y -loop 1 -t 5 -i \"$userImgPath\" -i \"${refVideo.absolutePath}\" -filter_complex \"[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,zoompan=z='min(zoom+0.002,1.25)':d=125:s=1080x1920[v]\" -map \"[v]\" -map \"1:a?\" -shortest -c:v libx264 -preset ultrafast -pix_fmt yuv420p -crf 23 -c:a aac \"$out\""
                         FFmpegKit.executeAsync(cmd) { s -> if (ReturnCode.isSuccess(s.returnCode)) onDone(true, out) else onDone(false, s.failStackTrace ?: "Clone Error") }
                         return@Thread
                     }
@@ -141,10 +141,10 @@ class AIEngineManager(private val context: Context) {
             "FIRE_AURA" -> "unsharp=5:5:1.2:5:5:0.0,colorbalance=rs=0.4:gs=0.15:bs=-0.25,eq=contrast=1.3:saturation=1.5"
             else -> "unsharp=5:5:1.2:5:5:0.0,eq=contrast=1.24:brightness=0.03:saturation=1.36"
         }
-        val cmd = if (isImage) "-y -loop 1 -t 4 -i \"$inp\" -vf \"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,zoompan=z='min(zoom+0.0025,1.25)':d=100:s=1080x1920,$grade,format=yuv420p\" -c:v libx264 -preset superfast -crf 18 -b:v 6M \"$out\""
-        else if (type == "WARP_SPEED") "-y -i \"$inp\" -vf \"setpts=2.0*PTS,scale=1080:-2,$grade\" -af \"atempo=0.6\" -c:v libx264 -preset superfast -crf 18 -b:v 6M -c:a aac \"$out\""
-        else "-y -i \"$inp\" -vf \"scale=1080:-2,$grade\" -c:v libx264 -preset superfast -crf 18 -b:v 6M -c:a aac -b:a 192k \"$out\""
-        FFmpegKit.executeAsync(cmd) { s -> if (ReturnCode.isSuccess(s.returnCode)) onDone(true, out) else onDone(false, s.failStackTrace ?: "Error") }
+        val cmd = if (isImage) "-y -loop 1 -t 4 -i \"$inp\" -vf \"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,zoompan=z='min(zoom+0.0025,1.25)':d=100:s=1080x1920,$grade,format=yuv420p\" -c:v libx264 -preset ultrafast -pix_fmt yuv420p -crf 23 \"$out\""
+        else if (type == "WARP_SPEED") "-y -i \"$inp\" -vf \"setpts=2.0*PTS,scale=1080:-2,$grade\" -af \"atempo=0.6\" -c:v libx264 -preset ultrafast -pix_fmt yuv420p -crf 23 -c:a aac \"$out\""
+        else "-y -i \"$inp\" -vf \"scale=1080:-2,$grade\" -c:v libx264 -preset ultrafast -pix_fmt yuv420p -crf 23 -c:a aac -b:a 192k \"$out\""
+        FFmpegKit.executeAsync(cmd) { s -> if (ReturnCode.isSuccess(s.returnCode)) onDone(true, out) else onDone(false, s.allLogsAsString ?: "FFmpeg Failed") }
     }
 
     fun applyCustomFilterAndAdjust(inp: String, isImage: Boolean, out: String, filterName: String, brightness: Float, contrast: Float, saturation: Float, onDone: (Boolean, String) -> Unit) {
@@ -159,17 +159,17 @@ class AIEngineManager(private val context: Context) {
             else -> "colorbalance=bs=0.35:gs=0.20:rs=-0.12,"
         }
         val vf = "${tone}unsharp=5:5:1.1:5:5:0.0,eq=brightness=$brightness:contrast=$contrast:saturation=$saturation"
-        val cmd = if (isImage) "-y -loop 1 -t 4 -i \"$inp\" -vf \"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,$vf,format=yuv420p\" -c:v libx264 -preset superfast -crf 18 -b:v 6M \"$out\""
-        else "-y -i \"$inp\" -vf \"scale=1080:-2,$vf\" -c:v libx264 -preset superfast -crf 18 -b:v 6M -c:a aac -b:a 192k \"$out\""
-        FFmpegKit.executeAsync(cmd) { s -> if (ReturnCode.isSuccess(s.returnCode)) onDone(true, out) else onDone(false, s.failStackTrace ?: "Filter Error") }
+        val cmd = if (isImage) "-y -loop 1 -t 4 -i \"$inp\" -vf \"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,$vf,format=yuv420p\" -c:v libx264 -preset ultrafast -pix_fmt yuv420p -crf 23 \"$out\""
+        else "-y -i \"$inp\" -vf \"scale=1080:-2,$vf\" -c:v libx264 -preset ultrafast -pix_fmt yuv420p -crf 23 -c:a aac -b:a 192k \"$out\""
+        FFmpegKit.executeAsync(cmd) { s -> if (ReturnCode.isSuccess(s.returnCode)) onDone(true, out) else onDone(false, s.allLogsAsString ?: "Filter Failed") }
     }
 
     fun applySpeedAndDuplicate(inp: String, out: String, speed: Float, duplicate: Boolean, onDone: (Boolean, String) -> Unit) {
         val pts = String.format(java.util.Locale.US, "%.2f", 1.0f / speed.coerceIn(0.25f, 2.0f))
         val atempo = String.format(java.util.Locale.US, "%.2f", speed.coerceIn(0.5f, 2.0f))
         val loop = if (duplicate) "-stream_loop 1 " else ""
-        val cmd = "-y $loop-i \"$inp\" -vf \"setpts=$pts*PTS,scale=1080:-2\" -af \"atempo=$atempo\" -c:v libx264 -preset superfast -crf 18 -b:v 6M -c:a aac \"$out\""
-        FFmpegKit.executeAsync(cmd) { s -> if (ReturnCode.isSuccess(s.returnCode)) onDone(true, out) else onDone(false, s.failStackTrace ?: "Speed Error") }
+        val cmd = "-y $loop-i \"$inp\" -vf \"setpts=$pts*PTS,scale=1080:-2\" -af \"atempo=$atempo\" -c:v libx264 -preset ultrafast -pix_fmt yuv420p -crf 23 -c:a aac \"$out\""
+        FFmpegKit.executeAsync(cmd) { s -> if (ReturnCode.isSuccess(s.returnCode)) onDone(true, out) else onDone(false, s.allLogsAsString ?: "Speed Failed") }
     }
 
     fun applyProStudioTool(inp: String, out: String, toolType: String, param: String = "", onDone: (Boolean, String) -> Unit) {
@@ -186,7 +186,7 @@ class AIEngineManager(private val context: Context) {
             "BLUR_BG" -> "-y -i \"$inp\" -filter_complex \"[0:v]scale=1080:1920,boxblur=20:5[bg];[0:v]scale=1080:-2[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2\" -c:v libx264 -preset superfast -crf 18 -c:a copy \"$out\""
             else -> "-y -stream_loop 1 -i \"$inp\" -c:v libx264 -preset superfast -crf 18 -c:a aac \"$out\""
         }
-        FFmpegKit.executeAsync(cmd) { s -> if (ReturnCode.isSuccess(s.returnCode)) onDone(true, out) else onDone(false, s.failStackTrace ?: "Tool Error") }
+        FFmpegKit.executeAsync(cmd) { s -> if (ReturnCode.isSuccess(s.returnCode)) onDone(true, out) else onDone(false, s.allLogsAsString ?: "Tool Failed") }
     }
 
     fun mixCustomAudio(videoPath: String, audioPath: String, out: String, onDone: (Boolean, String) -> Unit) {
