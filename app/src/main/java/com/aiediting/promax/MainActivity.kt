@@ -28,7 +28,7 @@ class MainActivity : AppCompatActivity() {
         uri?.let { aiManager.copyUriToTempFile(it, "vid")?.let { f ->
             videoPath = f.absolutePath; binding.tvPlaceholder.visibility = View.GONE
             binding.videoPreview.setVideoPath(videoPath); binding.videoPreview.start()
-            binding.tvStatus.text = "Video Loaded!"
+            binding.tvStatus.text = "HD Video Ready! Pick a Cinema Template or Speak."
         }}
     }
 
@@ -44,9 +44,13 @@ class MainActivity : AppCompatActivity() {
             if (!SafetyGuard.isPromptSafe(txt)) { binding.tvStatus.text = "Blocked!"; return@registerForActivityResult }
             lastVoicePrompt = txt; binding.tvStatus.text = "Voice: $txt"
             val low = txt.lowercase()
-            if (low.contains("steering") || low.contains("spin") || low.contains("same") || low.contains("رات") || low.contains("اسٹیئرنگ")) pickTwoImages.launch("image/*")
-            else if (low.contains("slow") || low.contains("سلو")) runTpl("SLOW_MO")
-            else runTpl("3D_FACE_LOCK")
+            when {
+                low.contains("steering") || low.contains("spin") || low.contains("same") || low.contains("رات") || low.contains("اسٹیئرنگ") -> pickTwoImages.launch("image/*")
+                low.contains("slow") || low.contains("سلو") -> runTpl("SLOW_MO")
+                low.contains("trim") || low.contains("cut") || low.contains("کاٹ") -> runTpl("AUTO_TRIM")
+                low.contains("beat") || low.contains("music") || low.contains("میوزک") -> runTpl("CYBER_BEAT")
+                else -> runTpl("CINEMA_PRO")
+            }
         }
     }
 
@@ -66,7 +70,7 @@ class MainActivity : AppCompatActivity() {
             ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.RECORD_AUDIO), 101)
 
         binding.btnThreeLines.setOnClickListener {
-            val err = ProMaxApp.errorLogs.joinToString("\n---\n").ifEmpty { "No Errors! App is healthy." }
+            val err = ProMaxApp.errorLogs.joinToString("\n---\n").ifEmpty { "No Errors! Cinema 1080p Engine Active." }
             AlertDialog.Builder(this).setTitle("Error & API Settings").setMessage(err)
                 .setPositiveButton("Set AI Key") { _, _ -> openKeyDialog() }
                 .setNeutralButton("Copy") { _, _ -> (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Err", err)) }
@@ -111,7 +115,7 @@ class MainActivity : AppCompatActivity() {
         AlertDialog.Builder(this).setTitle("Publish Template").setView(input)
             .setPositiveButton("Publish") { _, _ ->
                 val name = input.text.toString().trim()
-                if (name.isNotEmpty() && SafetyGuard.isPromptSafe(name)) { TemplateStore.addUserTemplate(name, "@You", "STEERING_SPIN"); refreshTemplates() }
+                if (name.isNotEmpty() && SafetyGuard.isPromptSafe(name)) { TemplateStore.addUserTemplate(name, "@You", "CINEMA_PRO"); refreshTemplates() }
             }.setNegativeButton("Cancel", null).show()
     }
 
@@ -121,20 +125,20 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun runSpin(i1: String, i2: String, prompt: String) {
-        val out = File(cacheDir, "Spin_${System.currentTimeMillis()}.mp4")
-        binding.tvStatus.text = "Processing Start-End AI..."
+        val out = File(cacheDir, "CinemaSpin_${System.currentTimeMillis()}.mp4")
+        binding.tvStatus.text = "Rendering 1080p Cinema AI..."
         aiManager.processSteeringTransition(i1, i2, out.absolutePath, prompt) { ok, msg -> runOnUiThread {
-            if (ok) { outFile = out; binding.tvPlaceholder.visibility = View.GONE; binding.videoPreview.setVideoPath(out.absolutePath); binding.videoPreview.start(); binding.btnShareTikTok.isEnabled = true; binding.tvStatus.text = "Ready!" }
+            if (ok) { outFile = out; binding.tvPlaceholder.visibility = View.GONE; binding.videoPreview.setVideoPath(out.absolutePath); binding.videoPreview.start(); binding.btnShareTikTok.isEnabled = true; binding.tvStatus.text = "1080p Cinema Video Ready!" }
             else showErr("Spin", msg)
         }}
     }
 
     private fun runTpl(type: String) {
         val inp = videoPath ?: run { Toast.makeText(this, "Pick Video", Toast.LENGTH_SHORT).show(); return }
-        val out = File(cacheDir, "AI_${System.currentTimeMillis()}.mp4")
-        binding.tvStatus.text = "Rendering HD..."
+        val out = File(cacheDir, "CinemaHD_${System.currentTimeMillis()}.mp4")
+        binding.tvStatus.text = "Rendering 1080p Cinema HD..."
         aiManager.processTemplate(inp, out.absolutePath, type) { ok, msg -> runOnUiThread {
-            if (ok) { outFile = out; binding.videoPreview.setVideoPath(out.absolutePath); binding.videoPreview.start(); binding.btnShareTikTok.isEnabled = true; binding.tvStatus.text = "Ready!" }
+            if (ok) { outFile = out; binding.videoPreview.setVideoPath(out.absolutePath); binding.videoPreview.start(); binding.btnShareTikTok.isEnabled = true; binding.tvStatus.text = "1080p Cinema Video Ready!" }
             else showErr("Tpl", msg)
         }}
     }
