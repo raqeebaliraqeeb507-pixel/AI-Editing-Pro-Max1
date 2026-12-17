@@ -3,13 +3,14 @@
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical" android:background="#0B0C10" android:padding="14dp">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="AI Editing Pro Max" android:textColor="#FFFFFF" android:textSize="19sp" android:textStyle="bold" />
-        <Button android:id="@+id/btnPublishTpl" android:layout_width="wrap_content" android:layout_height="38dp" android:text="+ Upload Template" android:textSize="11sp" android:backgroundTint="#10B981" android:textColor="#FFFFFF" android:layout_marginEnd="6dp" />
-        <Button android:id="@+id/btnTikTokLogin" android:layout_width="wrap_content" android:layout_height="38dp" android:text="TikTok" android:textSize="11sp" android:backgroundTint="#FE2C55" android:textColor="#FFFFFF" />
+        <Button android:id="@+id/btnThreeLines" android:layout_width="46dp" android:layout_height="40dp" android:text="☰" android:textSize="18sp" android:textColor="#00F2EA" android:backgroundTint="#1F2430" android:padding="0dp" android:layout_marginEnd="8dp" />
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="AI Editing Pro Max" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold" />
+        <Button android:id="@+id/btnPublishTpl" android:layout_width="wrap_content" android:layout_height="36dp" android:text="+ Upload" android:textSize="11sp" android:backgroundTint="#10B981" android:textColor="#FFFFFF" android:layout_marginEnd="4dp" />
+        <Button android:id="@+id/btnTikTokLogin" android:layout_width="wrap_content" android:layout_height="36dp" android:text="TikTok" android:textSize="11sp" android:backgroundTint="#FE2C55" android:textColor="#FFFFFF" />
     </LinearLayout>
     <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="10dp" android:background="#151821">
         <VideoView android:id="@+id/videoPreview" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_gravity="center" />
-        <TextView android:id="@+id/tvPlaceholder" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:text="ویڈیو منتخب کریں • Offline + AI Ready" android:textColor="#9CA3AF" />
+        <TextView android:id="@+id/tvPlaceholder" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:text="ویڈیو منتخب کریں • Anti-Crash + AI Ready" android:textColor="#9CA3AF" />
     </FrameLayout>
     <TextView android:id="@+id/tvStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="تیار ہے (No Watermark • Face-Lock Active)" android:textColor="#00F2EA" android:textSize="12sp" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="8dp">
