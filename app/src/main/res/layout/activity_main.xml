@@ -13,7 +13,8 @@
                     <Button android:id="@+id/btnHomeAccount" android:layout_width="wrap_content" android:layout_height="36dp" android:text="👤 Account" android:textSize="11sp" android:textAllCaps="false" android:textColor="#10B981" android:backgroundTint="#141824" />
                 </LinearLayout>
 
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="10dp">
+                <LinearLayout android:id="@+id/editTopHeroSection" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="10dp">
                     <Button android:id="@+id/homePhoto" android:layout_width="0dp" android:layout_height="62dp" android:layout_weight="1" android:layout_marginEnd="4dp" android:text="🖼️\nPhoto" android:textSize="10.5sp" android:textAllCaps="false" android:textColor="#FFFFFF" android:backgroundTint="#141824" />
                     <Button android:id="@+id/homeVoice" android:layout_width="0dp" android:layout_height="62dp" android:layout_weight="1" android:layout_marginHorizontal="4dp" android:text="🎙️\nVoice AI" android:textSize="10.5sp" android:textAllCaps="false" android:textColor="#FFFFFF" android:backgroundTint="#141824" />
                     <Button android:id="@+id/homeClone" android:layout_width="0dp" android:layout_height="62dp" android:layout_weight="1" android:layout_marginHorizontal="4dp" android:text="🔗\nClone" android:textSize="10.5sp" android:textAllCaps="false" android:textColor="#FFFFFF" android:backgroundTint="#141824" />
@@ -29,7 +30,8 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <EditText android:id="@+id/etSearchTemplate" android:layout_width="match_parent" android:layout_height="40dp" android:layout_marginTop="10dp" android:background="#141824" android:hint="🔍 Search 120+ Unseen AI Templates..." android:textColor="#FFFFFF" android:textColorHint="#9CA3AF" android:paddingHorizontal="12dp" android:textSize="12sp" />
+                </LinearLayout>
+<EditText android:id="@+id/etSearchTemplate" android:layout_width="match_parent" android:layout_height="40dp" android:layout_marginTop="10dp" android:background="#141824" android:hint="🔍 Search 120+ Unseen AI Templates..." android:textColor="#FFFFFF" android:textColorHint="#9CA3AF" android:paddingHorizontal="12dp" android:textSize="12sp" />
                 <LinearLayout android:id="@+id/templateGridContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="10dp" />
             </LinearLayout>
         </ScrollView>
@@ -114,5 +116,31 @@ AI Lab" android:textSize="10sp" android:textAllCaps="false" android:textColor="#
 Blur BG" android:textSize="10sp" android:textAllCaps="false" android:textColor="#FFFFFF" android:backgroundTint="#141824" />
             </LinearLayout>
         </HorizontalScrollView>
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/templatePreviewOverlay" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="vertical" android:background="#08090D" android:padding="14dp" android:visibility="gone">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="44dp" android:orientation="horizontal" android:gravity="center_vertical">
+            <Button android:id="@+id/btnCloseTplPreview" android:layout_width="40dp" android:layout_height="40dp" android:text="✕" android:textColor="#FFFFFF" android:backgroundTint="#181C28" android:padding="0dp" />
+            <TextView android:id="@+id/tvTplPreviewTitle" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="12dp" android:text="Template Preview" android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold" />
+        </LinearLayout>
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/tplBigStageCard" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginVertical="12dp"
+            app:cardBackgroundColor="#121622" app:cardCornerRadius="24dp" app:strokeColor="#00F2EA" app:strokeWidth="2dp">
+            <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+                <View android:id="@+id/tplAnimatedBg" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#1E1B4B" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical" android:padding="24dp">
+                    <TextView android:id="@+id/tvTplBigIcon" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🎬" android:textSize="64sp" />
+                    <TextView android:id="@+id/tvTplBigName" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:gravity="center" android:text="AI Template" android:textColor="#FFFFFF" android:textSize="22sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/tvTplBigDesc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:gravity="center" android:text="نیچے Use Template دبائیں اور گیلری سے تصویر یا ویڈیو چنیں" android:textColor="#D1D5DB" android:textSize="13sp" />
+                </LinearLayout>
+            </FrameLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnUseSelectedTemplate" android:layout_width="match_parent" android:layout_height="56dp"
+            android:text="Use Template (گیلری سے تصویر / ویڈیو چنیں)" android:textSize="15sp" android:textStyle="bold" android:textColor="#08090D"
+            app:backgroundTint="#00F2EA" app:cornerRadius="28dp" />
     </LinearLayout>
 </LinearLayout>

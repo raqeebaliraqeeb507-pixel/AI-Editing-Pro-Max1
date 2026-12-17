@@ -100,6 +100,32 @@ class MainActivity : AppCompatActivity() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED)
             ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.RECORD_AUDIO), 101)
 
+        binding.btnCloseTplPreview.setOnClickListener {
+            binding.templatePreviewOverlay.visibility = View.GONE
+            binding.homeScreenContainer.visibility = View.VISIBLE
+        }
+        binding.btnUseSelectedTemplate.setOnClickListener {
+            val t = selectedPreviewTemplate ?: return@setOnClickListener
+            binding.templatePreviewOverlay.visibility = View.GONE
+            binding.homeScreenContainer.visibility = View.VISIBLE
+            if (t.styleCode == "STEERING_SPIN") {
+                lastVoicePrompt = ""
+                pickTwoImages.launch("image/*")
+            } else {
+                pendingAutoTpl = t.styleCode
+                pickMedia.launch(arrayOf("video/*", "image/*"))
+            }
+        }
+        binding.navEdit.setOnClickListener {
+            binding.editTopHeroSection.visibility = View.VISIBLE
+            binding.navEdit.setTextColor(Color.parseColor("#00F2EA"))
+            binding.navTemplates.setTextColor(Color.parseColor("#9CA3AF"))
+        }
+        binding.navTemplates.setOnClickListener {
+            binding.editTopHeroSection.visibility = View.GONE
+            binding.navEdit.setTextColor(Color.parseColor("#9CA3AF"))
+            binding.navTemplates.setTextColor(Color.parseColor("#00F2EA"))
+        }
         binding.cardNewVideo.setOnClickListener { pendingAutoTpl = null; pickMedia.launch(arrayOf("video/*", "image/*")) }
         binding.homePhoto.setOnClickListener { pendingAutoTpl = null; pickMedia.launch(arrayOf("image/*")) }
         binding.homeVoice.setOnClickListener { startMic() }
@@ -313,6 +339,28 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private var selectedPreviewTemplate: CreatorTemplate? = null
+
+    private fun openFullTemplatePreview(t: CreatorTemplate) {
+        selectedPreviewTemplate = t
+        binding.homeScreenContainer.visibility = View.GONE
+        binding.templatePreviewOverlay.visibility = View.VISIBLE
+        binding.tvTplPreviewTitle.text = t.title
+        binding.tvTplBigName.text = t.title
+        binding.tvTplBigIcon.text = when (t.styleCode) {
+            "STEERING_SPIN" -> "🎡"
+            "PORTAL_ZOOM" -> "🌌"
+            "THUNDER_FLASH" -> "⚡"
+            "HOLOGRAM_3D" -> "💎"
+            "WARP_SPEED" -> "🚀"
+            else -> "👑"
+        }
+        binding.tvTplBigDesc.text = "کریئیٹر: ${t.creator} • 1080p HD No Watermark\nنیچے Use Template دبائیں اور گیلری سے اپنی تصویر یا ویڈیو چنیں!"
+        binding.tvTplBigIcon.animate().scaleX(1.25f).scaleY(1.25f).setDuration(900).withEndAction {
+            binding.tvTplBigIcon.animate().scaleX(1.0f).scaleY(1.0f).setDuration(900).start()
+        }.start()
+    }
+
     private fun makeCard(t: CreatorTemplate, left: Boolean): MaterialCardView {
         val card = MaterialCardView(this).apply {
             setCardBackgroundColor(Color.parseColor("#141926")); strokeColor = Color.parseColor("#252E44"); strokeWidth = 2; radius = 22f
@@ -326,7 +374,7 @@ class MainActivity : AppCompatActivity() {
         box.addView(MaterialButton(this).apply {
             text = "Use Template"; textSize = 10.5f; isAllCaps = false; setTextColor(Color.BLACK)
             backgroundTintList = ColorStateList.valueOf(Color.parseColor("#00F2EA")); cornerRadius = 16
-            setOnClickListener { triggerTpl(t.styleCode, t.title) }
+            setOnClickListener { openFullTemplatePreview(t) }
         })
         card.addView(box); return card
     }
