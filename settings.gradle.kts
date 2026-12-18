@@ -2,7 +2,7 @@ pluginManagement {
     repositories {
         google()
         maven { url = uri("https://googleapis.com") }
-        mavenCentral()
+        maven { url = uri("https://googleapis.com") }; mavenCentral()
         gradlePluginPortal()
     }
 }
@@ -11,7 +11,7 @@ dependencyResolutionManagement {
     repositories {
         google()
         maven { url = uri("https://googleapis.com") }
-        mavenCentral()
+        maven { url = uri("https://googleapis.com") }; mavenCentral()
         maven { url = uri("https://jitpack.io") }
     }
 }
