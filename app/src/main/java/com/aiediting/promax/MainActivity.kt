@@ -134,7 +134,9 @@ class MainActivity : AppCompatActivity() {
             binding.navEdit.setTextColor(Color.parseColor("#00F2EA"))
             binding.navTemplates.setTextColor(Color.parseColor("#9CA3AF"))
         }
+        generate100Templates()
         binding.navTemplates.setOnClickListener {
+            generate100Templates()
             binding.editTopHeroSection.visibility = View.GONE
             binding.etSearchTemplate.visibility = View.VISIBLE
             binding.templateGridContainer.visibility = View.VISIBLE
@@ -147,7 +149,9 @@ class MainActivity : AppCompatActivity() {
         binding.homeClone.setOnClickListener { openCloneDialog() }
         binding.homeSpin.setOnClickListener { lastVoicePrompt = ""; pickTwoImages.launch("image/*") }
         binding.navEdit.setOnClickListener { if (mediaPath != null) { binding.homeScreenContainer.visibility = View.GONE; binding.editorScreenContainer.visibility = View.VISIBLE } else pickMedia.launch(arrayOf("video/*", "image/*")) }
-        binding.navTemplates.setOnClickListener { binding.etSearchTemplate.requestFocus() }
+        generate100Templates()
+        binding.navTemplates.setOnClickListener {
+            generate100Templates() binding.etSearchTemplate.requestFocus() }
         binding.navAiLab.setOnClickListener { openGenerateMenu() }
         binding.navMe.setOnClickListener { openAccountDialog() }
         binding.btnHomeAccount.setOnClickListener { openAccountDialog() }
@@ -453,4 +457,62 @@ class MainActivity : AppCompatActivity() {
     private fun showErr(src: String, msg: String) {
         ProMaxApp.logError(src, msg); runOnUiThread { binding.btnThreeLines.setTextColor(Color.RED) }
     }
+
+    private fun generate100Templates() {
+        val box = binding.templateGridContainer
+        box.removeAllViews()
+        val names = listOf("Zero-Gravity Cyber Portal", "Lightning God Thunder", "Royal Mughal Gold", "Diamond Hologram 3D", "Phoenix Fire Aura", "Underwater Atlantis", "Frozen Ice Queen", "Neon Tokyo Drift", "Golden Desert Mirage", "Matrix Code Glitch")
+        val colors = listOf("#1E1B4B", "#1E293B", "#291D0A", "#0F292E", "#2B1109", "#082F49", "#0F172A", "#270926", "#2C1A0E", "#052E16")
+        for (i in 1..100) {
+            val title = "${names[(i - 1) % names.size]} #$i"
+            val col = colors[(i - 1) % colors.size]
+            val card = MaterialCardView(this).apply {
+                radius = 28f
+                setCardBackgroundColor(Color.parseColor(col))
+                val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                lp.setMargins(0, 0, 0, 22)
+                layoutParams = lp
+            }
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(32, 28, 32, 28)
+            }
+            val tvTitle = TextView(this).apply {
+                text = "🎬 $title"
+                setTextColor(Color.WHITE)
+                textSize = 15f
+            }
+            val tvSub = TextView(this).apply {
+                text = "▶ Tap to Preview & Use Template • 1080p AI"
+                setTextColor(Color.parseColor("#00F2EA"))
+                textSize = 11.5f
+                setPadding(0, 8, 0, 14)
+            }
+            val btnUse = MaterialButton(this).apply {
+                text = "Use Template"
+                setTextColor(Color.parseColor("#08090D"))
+                setBackgroundColor(Color.parseColor("#00F2EA"))
+                cornerRadius = 24
+                setOnClickListener {
+                    pendingAutoTpl = title
+                    pickMedia.launch(arrayOf("video/*", "image/*"))
+                }
+            }
+            row.addView(tvTitle); row.addView(tvSub); row.addView(btnUse)
+            card.addView(row)
+            card.setOnClickListener {
+                binding.tvTplBigName.text = title
+                binding.tvTplBigDesc.text = "Auto-Beat Sync • 3D Motion • Tap Use Template below"
+                binding.tplAnimatedBg.setBackgroundColor(Color.parseColor(col))
+                binding.templatePreviewOverlay.visibility = View.VISIBLE
+                binding.btnUseSelectedTemplate.setOnClickListener {
+                    binding.templatePreviewOverlay.visibility = View.GONE
+                    pendingAutoTpl = title
+                    pickMedia.launch(arrayOf("video/*", "image/*"))
+                }
+            }
+            box.addView(card)
+        }
+    }
+
 }
