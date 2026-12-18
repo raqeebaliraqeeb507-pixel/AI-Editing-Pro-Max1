@@ -1,160 +1,1054 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:background="#08090D" android:paddingTop="28dp">
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#08090D"
+    android:orientation="vertical"
+    android:paddingTop="24dp">
 
-    <LinearLayout android:id="@+id/homeScreenContainer" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical">
-        <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="14dp" android:paddingBottom="12dp">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="48dp" android:orientation="horizontal" android:gravity="center_vertical">
-                    <Button android:id="@+id/btnThreeLines" android:layout_width="40dp" android:layout_height="40dp" android:text="☰" android:textColor="#00F2EA" android:backgroundTint="#141824" android:padding="0dp" />
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="10dp" android:text="AI Editing Pro Max" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold" />
-                    <Button android:id="@+id/btnHelpGuide" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_marginEnd="6dp" android:text="❓ مدد" android:textSize="11sp" android:textColor="#00F2EA" android:backgroundTint="#141824" android:paddingHorizontal="10dp" />
-                    <Button android:id="@+id/btnHomeAccount" android:layout_width="wrap_content" android:layout_height="36dp" android:text="👤 Creator ID" android:textSize="11sp" android:textAllCaps="false" android:textColor="#10B981" android:backgroundTint="#141824" android:paddingHorizontal="10dp" />
+    <!-- HOME SCREEN CONTAINER -->
+    <LinearLayout
+        android:id="@+id/homeScreenContainer"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="14dp"
+                android:paddingBottom="16dp">
+
+                <!-- TOP HEADER -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btnThreeLines"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:backgroundTint="#141824"
+                        android:padding="0dp"
+                        android:text="☰"
+                        android:textColor="#00F2EA" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:text="AI Editing Pro Max"
+                        android:textColor="#FFFFFF"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btnHelpGuide"
+                        android:layout_width="wrap_content"
+                        android:layout_height="36dp"
+                        android:layout_marginEnd="6dp"
+                        android:backgroundTint="#141824"
+                        android:paddingHorizontal="10dp"
+                        android:text="❓ Guide"
+                        android:textColor="#00F2EA"
+                        android:textSize="11sp" />
+
+                    <Button
+                        android:id="@+id/btnHomeAccount"
+                        android:layout_width="wrap_content"
+                        android:layout_height="36dp"
+                        android:backgroundTint="#141824"
+                        android:paddingHorizontal="10dp"
+                        android:text="👤 @Creator"
+                        android:textAllCaps="false"
+                        android:textColor="#10B981"
+                        android:textSize="11sp" />
                 </LinearLayout>
 
-                <LinearLayout android:id="@+id/editTopHeroSection" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                <!-- EDIT TAB CONTENT / HERO SECTION -->
+                <LinearLayout
+                    android:id="@+id/editTopHeroSection"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
                     <com.google.android.material.card.MaterialCardView
-                        android:id="@+id/cardNewVideo" android:layout_width="match_parent" android:layout_height="104dp" android:layout_marginTop="12dp"
-                        app:cardBackgroundColor="#00F2EA" app:cardCornerRadius="20dp">
-                        <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical">
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="➕  New project" android:textColor="#08090D" android:textSize="21sp" android:textStyle="bold" />
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="CapCut Style Studio • Offline &amp; Cloud AI" android:textColor="#111827" android:textSize="11sp" android:textStyle="bold" />
+                        android:id="@+id/cardNewVideo"
+                        android:layout_width="match_parent"
+                        android:layout_height="108dp"
+                        android:layout_marginTop="12dp"
+                        app:cardBackgroundColor="#00F2EA"
+                        app:cardCornerRadius="20dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:gravity="center"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="➕  + New project"
+                                android:textColor="#08090D"
+                                android:textSize="22sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:text="CapCut Style Studio • Pro AI &amp; Offline Tools"
+                                android:textColor="#111827"
+                                android:textSize="11.5sp"
+                                android:textStyle="bold" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="10dp">
-                        <Button android:id="@+id/homePhoto" android:layout_width="0dp" android:layout_height="58dp" android:layout_weight="1" android:layout_marginEnd="4dp" android:text="🖼️
-Photo" android:textSize="10.5sp" android:textAllCaps="false" android:textColor="#FFFFFF" android:backgroundTint="#141824" android:padding="2dp" />
-                        <Button android:id="@+id/homeVoice" android:layout_width="0dp" android:layout_height="58dp" android:layout_weight="1" android:layout_marginHorizontal="4dp" android:text="🎙️
-Voice AI" android:textSize="10.5sp" android:textAllCaps="false" android:textColor="#FFFFFF" android:backgroundTint="#141824" android:padding="2dp" />
-                        <Button android:id="@+id/homeClone" android:layout_width="0dp" android:layout_height="58dp" android:layout_weight="1" android:layout_marginHorizontal="4dp" android:text="🔗
-Clone" android:textSize="10.5sp" android:textAllCaps="false" android:textColor="#FFFFFF" android:backgroundTint="#141824" android:padding="2dp" />
-                        <Button android:id="@+id/homeSpin" android:layout_width="0dp" android:layout_height="58dp" android:layout_weight="1" android:layout_marginStart="4dp" android:text="🎡
-Spin AI" android:textSize="10.5sp" android:textAllCaps="false" android:textColor="#FFFFFF" android:backgroundTint="#141824" android:padding="2dp" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="horizontal">
+
+                        <Button
+                            android:id="@+id/homePhoto"
+                            android:layout_width="0dp"
+                            android:layout_height="58dp"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="4dp"
+                            android:backgroundTint="#141824"
+                            android:padding="2dp"
+                            android:text="🖼️\nPhoto"
+                            android:textAllCaps="false"
+                            android:textColor="#FFFFFF"
+                            android:textSize="10.5sp" />
+
+                        <Button
+                            android:id="@+id/homeVoice"
+                            android:layout_width="0dp"
+                            android:layout_height="58dp"
+                            android:layout_weight="1"
+                            android:layout_marginHorizontal="4dp"
+                            android:backgroundTint="#141824"
+                            android:padding="2dp"
+                            android:text="🎙️\nVoice AI"
+                            android:textAllCaps="false"
+                            android:textColor="#FFFFFF"
+                            android:textSize="10.5sp" />
+
+                        <Button
+                            android:id="@+id/homeClone"
+                            android:layout_width="0dp"
+                            android:layout_height="58dp"
+                            android:layout_weight="1"
+                            android:layout_marginHorizontal="4dp"
+                            android:backgroundTint="#141824"
+                            android:padding="2dp"
+                            android:text="🔗\nClone"
+                            android:textAllCaps="false"
+                            android:textColor="#FFFFFF"
+                            android:textSize="10.5sp" />
+
+                        <Button
+                            android:id="@+id/homeSpin"
+                            android:layout_width="0dp"
+                            android:layout_height="58dp"
+                            android:layout_weight="1"
+                            android:layout_marginStart="4dp"
+                            android:backgroundTint="#141824"
+                            android:padding="2dp"
+                            android:text="🎡\nSpin AI"
+                            android:textAllCaps="false"
+                            android:textColor="#FFFFFF"
+                            android:textSize="10.5sp" />
                     </LinearLayout>
 
-                    <TextView android:id="@+id/tvSavedProjectsTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="📁 Saved Projects (محفوظ پروجیکٹس)" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" />
-                    <LinearLayout android:id="@+id/savedProjectsContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="6dp">
-                        <TextView android:id="@+id/tvNoProjects" android:layout_width="match_parent" android:layout_height="64dp" android:background="#141824" android:gravity="center" android:text="ابھی کوئی پروجیکٹ محفوظ نہیں ہے • New Project پر کلک کریں" android:textColor="#9CA3AF" android:textSize="11.5sp" />
+                    <TextView
+                        android:id="@+id/tvSavedProjectsTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:text="📁 Saved Projects"
+                        android:textColor="#FFFFFF"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:id="@+id/savedProjectsContainer"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tvNoProjects"
+                            android:layout_width="match_parent"
+                            android:layout_height="64dp"
+                            android:background="#141824"
+                            android:gravity="center"
+                            android:text="No saved projects yet • Click '+ New project' above"
+                            android:textColor="#9CA3AF"
+                            android:textSize="11.5sp" />
                     </LinearLayout>
                 </LinearLayout>
 
-                <EditText android:id="@+id/etSearchTemplate" android:layout_width="match_parent" android:layout_height="40dp" android:layout_marginTop="14dp" android:background="#141824" android:hint="🔍 Search AI Templates..." android:textColor="#FFFFFF" android:textColorHint="#9CA3AF" android:paddingHorizontal="12dp" android:textSize="12sp" android:visibility="gone" />
-                <LinearLayout android:id="@+id/templateGridContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="10dp" android:visibility="gone" />
+                <!-- TEMPLATES SEARCH & GRID -->
+                <EditText
+                    android:id="@+id/etSearchTemplate"
+                    android:layout_width="match_parent"
+                    android:layout_height="42dp"
+                    android:layout_marginTop="12dp"
+                    android:background="#141824"
+                    android:hint="🔍 Search 100+ AI Templates..."
+                    android:paddingHorizontal="12dp"
+                    android:textColor="#FFFFFF"
+                    android:textColorHint="#9CA3AF"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:id="@+id/templateGridContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="vertical"
+                    android:visibility="gone" />
+
+                <!-- ME TAB CONTAINER (CREATOR ACCOUNT & PUBLISH) -->
+                <LinearLayout
+                    android:id="@+id/meTabContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="👤 Creator Studio Profile"
+                        android:textColor="#00F2EA"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <EditText
+                        android:id="@+id/etCreatorNameInput"
+                        android:layout_width="match_parent"
+                        android:layout_height="46dp"
+                        android:layout_marginTop="10dp"
+                        android:background="#141824"
+                        android:hint="Enter @CreatorName"
+                        android:paddingHorizontal="12dp"
+                        android:textColor="#FFFFFF"
+                        android:textColorHint="#9CA3AF"
+                        android:textSize="13sp" />
+
+                    <Button
+                        android:id="@+id/btnSaveCreatorProfile"
+                        android:layout_width="match_parent"
+                        android:layout_height="46dp"
+                        android:layout_marginTop="8dp"
+                        android:backgroundTint="#00F2EA"
+                        android:text="Save Creator Profile"
+                        android:textColor="#08090D"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:text="✨ Publish New Template to Feed"
+                        android:textColor="#10B981"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <EditText
+                        android:id="@+id/etNewTemplateTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="46dp"
+                        android:layout_marginTop="8dp"
+                        android:background="#141824"
+                        android:hint="Template Title (e.g. Cyber Glitch 2026)"
+                        android:paddingHorizontal="12dp"
+                        android:textColor="#FFFFFF"
+                        android:textColorHint="#9CA3AF"
+                        android:textSize="13sp" />
+
+                    <Button
+                        android:id="@+id/btnPublishNewTemplate"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="8dp"
+                        android:backgroundTint="#10B981"
+                        android:text="Publish Template to Top of Feed"
+                        android:textColor="#FFFFFF"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- AI LAB TAB CONTAINER -->
+                <LinearLayout
+                    android:id="@+id/aiLabTabContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="✨ AI Lab Studio &amp; Smart Tools"
+                        android:textColor="#00F2EA"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/labBgRemover"
+                        android:layout_width="match_parent"
+                        android:layout_height="50dp"
+                        android:layout_marginTop="10dp"
+                        android:backgroundTint="#141824"
+                        android:text="🖼️ AI Background Remover &amp; Blur"
+                        android:textAllCaps="false"
+                        android:textColor="#FFFFFF" />
+
+                    <Button
+                        android:id="@+id/lab4kEnhancer"
+                        android:layout_width="match_parent"
+                        android:layout_height="50dp"
+                        android:layout_marginTop="8dp"
+                        android:backgroundTint="#141824"
+                        android:text="💎 AI 4K Face Enhancer &amp; Glow"
+                        android:textAllCaps="false"
+                        android:textColor="#FFFFFF" />
+
+                    <Button
+                        android:id="@+id/labSlowMo"
+                        android:layout_width="match_parent"
+                        android:layout_height="50dp"
+                        android:layout_marginTop="8dp"
+                        android:backgroundTint="#141824"
+                        android:text="🚀 Smooth Slow-Motion (0.25x - 2x)"
+                        android:textAllCaps="false"
+                        android:textColor="#FFFFFF" />
+
+                    <Button
+                        android:id="@+id/labVoiceVideo"
+                        android:layout_width="match_parent"
+                        android:layout_height="50dp"
+                        android:layout_marginTop="8dp"
+                        android:backgroundTint="#141824"
+                        android:text="🎙️ Voice-to-Video AI Director"
+                        android:textAllCaps="false"
+                        android:textColor="#FFFFFF" />
+
+                    <Button
+                        android:id="@+id/labFaceSwap"
+                        android:layout_width="match_parent"
+                        android:layout_height="50dp"
+                        android:layout_marginTop="8dp"
+                        android:backgroundTint="#141824"
+                        android:text="🔄 Face Swap &amp; 2-Photo Spin Transition"
+                        android:textAllCaps="false"
+                        android:textColor="#FFFFFF" />
+                </LinearLayout>
+
             </LinearLayout>
         </ScrollView>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="58dp" android:background="#10131C" android:orientation="horizontal" android:gravity="center">
-            <Button android:id="@+id/navEdit" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:text="✂️\nEdit" android:textSize="10sp" android:maxLines="2" android:padding="2dp" android:textAllCaps="false" android:textColor="#00F2EA" android:backgroundTint="#10131C" />
-            <Button android:id="@+id/navTemplates" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:text="🎬\nTemplates" android:textSize="10sp" android:maxLines="2" android:padding="2dp" android:textAllCaps="false" android:textColor="#9CA3AF" android:backgroundTint="#10131C" />
-            <Button android:id="@+id/navAiLab" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:text="✨\nAI Lab" android:textSize="10sp" android:maxLines="2" android:padding="2dp" android:textAllCaps="false" android:textColor="#9CA3AF" android:backgroundTint="#10131C" />
-            <Button android:id="@+id/navMe" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:text="👤\nMe" android:textSize="10sp" android:maxLines="2" android:padding="2dp" android:textAllCaps="false" android:textColor="#9CA3AF" android:backgroundTint="#10131C" />
+
+        <!-- 4-TAB BOTTOM NAVIGATION BAR -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
+            android:background="#10131C"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/navEdit"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:backgroundTint="#10131C"
+                android:maxLines="2"
+                android:padding="2dp"
+                android:text="✂️\nEdit"
+                android:textAllCaps="false"
+                android:textColor="#00F2EA"
+                android:textSize="10sp" />
+
+            <Button
+                android:id="@+id/navTemplates"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:backgroundTint="#10131C"
+                android:maxLines="2"
+                android:padding="2dp"
+                android:text="🎬\nTemplates"
+                android:textAllCaps="false"
+                android:textColor="#9CA3AF"
+                android:textSize="10sp" />
+
+            <Button
+                android:id="@+id/navAiLab"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:backgroundTint="#10131C"
+                android:maxLines="2"
+                android:padding="2dp"
+                android:text="✨\nAI Lab"
+                android:textAllCaps="false"
+                android:textColor="#9CA3AF"
+                android:textSize="10sp" />
+
+            <Button
+                android:id="@+id/navMe"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:backgroundTint="#10131C"
+                android:maxLines="2"
+                android:padding="2dp"
+                android:text="👤\nMe"
+                android:textAllCaps="false"
+                android:textColor="#9CA3AF"
+                android:textSize="10sp" />
         </LinearLayout>
     </LinearLayout>
 
-    <LinearLayout android:id="@+id/editorScreenContainer" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:visibility="gone">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="44dp" android:orientation="horizontal" android:gravity="center_vertical" android:paddingHorizontal="10dp">
-            <Button android:id="@+id/btnBackHome" android:layout_width="38dp" android:layout_height="36dp" android:text="✕" android:textColor="#FFFFFF" android:backgroundTint="#181C28" android:padding="0dp" />
-            <Button android:id="@+id/btnPublishEdit" android:layout_width="wrap_content" android:layout_height="34dp" android:layout_marginStart="6dp" android:text="✨ Post Template" android:textSize="10.5sp" android:textAllCaps="false" android:textColor="#10B981" android:backgroundTint="#13221C" />
-            <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+    <!-- EDITOR STUDIO SCREEN CONTAINER -->
+    <LinearLayout
+        android:id="@+id/editorScreenContainer"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <!-- EDITOR TOP BAR -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="10dp">
+
+            <Button
+                android:id="@+id/btnBackHome"
+                android:layout_width="38dp"
+                android:layout_height="36dp"
+                android:backgroundTint="#181C28"
+                android:padding="0dp"
+                android:text="✕"
+                android:textColor="#FFFFFF" />
+
+            <Button
+                android:id="@+id/btnPublishEdit"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:layout_marginStart="6dp"
+                android:backgroundTint="#13221C"
+                android:text="✨ Post Template"
+                android:textAllCaps="false"
+                android:textColor="#10B981"
+                android:textSize="10.5sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnShareTikTok" android:layout_width="wrap_content" android:layout_height="36dp"
-                android:text="Export ↑" android:textSize="12sp" android:textStyle="bold" android:textColor="#08090D"
-                app:backgroundTint="#00F2EA" app:cornerRadius="12dp" android:insetTop="0dp" android:insetBottom="0dp" />
+                android:id="@+id/btnShareTikTok"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:insetBottom="0dp"
+                android:insetTop="0dp"
+                android:text="Export ↑"
+                android:textColor="#08090D"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                app:backgroundTint="#00F2EA"
+                app:cornerRadius="12dp" />
         </LinearLayout>
 
-        <FrameLayout android:id="@+id/previewCard" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_margin="6dp" android:background="#10131C">
-            <VideoView android:id="@+id/videoPreview" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_gravity="center" />
-            <ImageView android:id="@+id/imagePreview" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:visibility="gone" />
-            <View android:id="@+id/liveFilterOverlay" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#00000000" android:clickable="false" />
-            <TextView android:id="@+id/tvActiveEffectBadge" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="top|start" android:layout_margin="12dp" android:background="#CC08090D" android:paddingHorizontal="10dp" android:paddingVertical="5dp" android:text="🎬 Original HD" android:textColor="#00F2EA" android:textSize="11sp" android:textStyle="bold" />
-            <LinearLayout android:id="@+id/exportOverlay" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#F008090D" android:gravity="center" android:orientation="vertical" android:padding="20dp" android:visibility="gone">
-                <ProgressBar android:layout_width="50dp" android:layout_height="50dp" android:indeterminateTint="#00F2EA" />
-                <TextView android:id="@+id/tvExportTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="Applying AI effects... 50%" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold" />
-                <TextView android:id="@+id/tvExportSub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="1080p Pro Engine" android:textColor="#9CA3AF" android:textSize="11sp" />
+        <!-- TOP HALF PREVIEW (NEVER DISAPPEARS) -->
+        <FrameLayout
+            android:id="@+id/previewCard"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_margin="6dp"
+            android:background="#10131C">
+
+            <VideoView
+                android:id="@+id/videoPreview"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_gravity="center" />
+
+            <ImageView
+                android:id="@+id/imagePreview"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerCrop"
+                android:visibility="gone" />
+
+            <View
+                android:id="@+id/liveFilterOverlay"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="#00000000"
+                android:clickable="false" />
+
+            <TextView
+                android:id="@+id/tvActiveEffectBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|start"
+                android:layout_margin="12dp"
+                android:background="#CC08090D"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="5dp"
+                android:text="🎬 Original HD • Playing"
+                android:textColor="#00F2EA"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <!-- PHOTO PLAY/ANIMATE BUTTON OVERLAY (IF PHOTO IS PICKED) -->
+            <Button
+                android:id="@+id/btnPlayAnimatePhoto"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_gravity="bottom|center"
+                android:layout_marginBottom="16dp"
+                android:backgroundTint="#CC00F2EA"
+                android:paddingHorizontal="16dp"
+                android:text="▶ Play / Animate Photo"
+                android:textColor="#08090D"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <!-- EXPORT PROGRESS OVERLAY -->
+            <LinearLayout
+                android:id="@+id/exportOverlay"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="#F008090D"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="20dp"
+                android:visibility="gone">
+
+                <ProgressBar
+                    android:layout_width="50dp"
+                    android:layout_height="50dp"
+                    android:indeterminateTint="#00F2EA" />
+
+                <TextView
+                    android:id="@+id/tvExportTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="Applying AI effects... 50%"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvExportSub"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="1080p Pro Engine"
+                    android:textColor="#9CA3AF"
+                    android:textSize="11sp" />
             </LinearLayout>
         </FrameLayout>
 
-        <LinearLayout android:layout_width="match_parent" android:layout_height="30dp" android:orientation="horizontal" android:gravity="center_vertical" android:paddingHorizontal="14dp">
-            <TextView android:id="@+id/tvStatus" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Ready • نیچے سے ٹولز چنیں" android:textColor="#00F2EA" android:textSize="11sp" />
-            <Button android:id="@+id/btnPlayPause" android:layout_width="36dp" android:layout_height="28dp" android:text="⏯" android:textColor="#FFFFFF" android:backgroundTint="#181C28" android:padding="0dp" />
+        <!-- STATUS & PLAYBACK CONTROL -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="30dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="14dp">
+
+            <TextView
+                android:id="@+id/tvStatus"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Ready • Select tools below"
+                android:textColor="#00F2EA"
+                android:textSize="11sp" />
+
+            <Button
+                android:id="@+id/btnPlayPause"
+                android:layout_width="36dp"
+                android:layout_height="28dp"
+                android:backgroundTint="#181C28"
+                android:padding="0dp"
+                android:text="⏯"
+                android:textColor="#FFFFFF" />
         </LinearLayout>
 
-        <LinearLayout android:layout_width="match_parent" android:layout_height="96dp" android:orientation="vertical" android:background="#0E1119" android:padding="6dp">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="28dp" android:orientation="horizontal">
-                <Button android:id="@+id/btnMuteClip" android:layout_width="wrap_content" android:layout_height="match_parent" android:text="🔇 Mute" android:textSize="10sp" android:textAllCaps="false" android:textColor="#FFFFFF" android:backgroundTint="#1E293B" android:padding="0dp" />
-                <TextView android:id="@+id/trackVideoLabel" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="6dp" android:background="#1E293B" android:gravity="center_vertical" android:paddingHorizontal="8dp" android:text="🎞️ Video Track" android:textColor="#FFFFFF" android:textSize="10sp" />
+        <!-- REAL INTERACTIVE TIMELINE TRACK BAR (SPLIT, EXTEND, + ADD CLIP, AUDIO, TEXT) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="96dp"
+            android:background="#0E1119"
+            android:orientation="vertical"
+            android:padding="6dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="28dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnMuteClip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:backgroundTint="#1E293B"
+                    android:padding="0dp"
+                    android:text="🔇 Mute"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF"
+                    android:textSize="10sp" />
+
+                <TextView
+                    android:id="@+id/trackVideoLabel"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:background="#1E293B"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="8dp"
+                    android:text="🎞️ Video Track (Tap/Drag Timeline)"
+                    android:textColor="#FFFFFF"
+                    android:textSize="10sp" />
+
+                <Button
+                    android:id="@+id/btnTrackSplit"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="4dp"
+                    android:backgroundTint="#B91C1C"
+                    android:paddingHorizontal="8dp"
+                    android:text="✂️ Split"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF"
+                    android:textSize="10sp" />
+
+                <Button
+                    android:id="@+id/btnTrackAddClip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="4dp"
+                    android:backgroundTint="#047857"
+                    android:paddingHorizontal="8dp"
+                    android:text="➕ Add Clip"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF"
+                    android:textSize="10sp" />
             </LinearLayout>
-            <Button android:id="@+id/btnTrackAddAudio" android:layout_width="match_parent" android:layout_height="26dp" android:layout_marginTop="4dp" android:text="🎵  + Add audio" android:textSize="10sp" android:textAllCaps="false" android:textColor="#A7F3D0" android:backgroundTint="#064E3B" android:padding="0dp" />
-            <Button android:id="@+id/btnTrackAddText" android:layout_width="match_parent" android:layout_height="26dp" android:layout_marginTop="4dp" android:text="T  + Add text" android:textSize="10sp" android:textAllCaps="false" android:textColor="#E9D5FF" android:backgroundTint="#2E1065" android:padding="0dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="28dp"
+                android:layout_marginTop="4dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnTrackAddAudio"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:backgroundTint="#064E3B"
+                    android:padding="0dp"
+                    android:text="🎵 + Add audio"
+                    android:textAllCaps="false"
+                    android:textColor="#A7F3D0"
+                    android:textSize="10sp" />
+
+                <Button
+                    android:id="@+id/btnTrackAddText"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:backgroundTint="#2E1065"
+                    android:padding="0dp"
+                    android:text="T + Add text"
+                    android:textAllCaps="false"
+                    android:textColor="#E9D5FF"
+                    android:textSize="10sp" />
+            </LinearLayout>
         </LinearLayout>
 
-        <LinearLayout android:id="@+id/panelFilters" android:layout_width="match_parent" android:layout_height="84dp" android:orientation="vertical" android:background="#121622" android:padding="6dp" android:visibility="gone">
-            <HorizontalScrollView android:id="@+id/subToolBarScroll" android:layout_width="match_parent" android:layout_height="46dp" android:background="#131826" android:visibility="gone" android:scrollbars="none">
-            <LinearLayout android:id="@+id/subToolBarContainer" android:layout_width="wrap_content" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical" android:paddingHorizontal="8dp" />
+        <!-- SUB-TOOL BAR (FOR CHOSEN TOOL) -->
+        <HorizontalScrollView
+            android:id="@+id/subToolBarScroll"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:background="#131826"
+            android:scrollbars="none"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:id="@+id/subToolBarContainer"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="8dp" />
         </HorizontalScrollView>
 
-        <HorizontalScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:scrollbars="none">
-                <LinearLayout android:id="@+id/filterChipsContainer" android:layout_width="wrap_content" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical" />
+        <!-- LIVE FILTERS PANEL (50+ FILTERS WITH INSTANT TINT & BADGE) -->
+        <LinearLayout
+            android:id="@+id/panelFilters"
+            android:layout_width="match_parent"
+            android:layout_height="76dp"
+            android:background="#121622"
+            android:orientation="vertical"
+            android:padding="6dp"
+            android:visibility="gone">
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/filterChipsContainer"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal" />
             </HorizontalScrollView>
         </LinearLayout>
 
+        <!-- ADJUST PANEL -->
+        <LinearLayout
+            android:id="@+id/panelAdjust"
+            android:layout_width="match_parent"
+            android:layout_height="130dp"
+            android:background="#121622"
+            android:orientation="vertical"
+            android:padding="8dp"
+            android:visibility="gone">
 
-        <LinearLayout android:id="@+id/panelAdjust" android:layout_width="match_parent" android:layout_height="140dp" android:orientation="vertical" android:background="#121622" android:padding="8dp" android:visibility="gone">
-            <SeekBar android:id="@+id/seekBrightness" android:layout_width="match_parent" android:layout_height="24dp" android:max="100" android:progress="50" />
-            <SeekBar android:id="@+id/seekContrast" android:layout_width="match_parent" android:layout_height="24dp" android:max="200" android:progress="110" />
-            <SeekBar android:id="@+id/seekSaturation" android:layout_width="match_parent" android:layout_height="24dp" android:max="200" android:progress="120" />
-            <Button android:id="@+id/btnApplyAdjust" android:layout_width="match_parent" android:layout_height="34dp" android:text="✅ Apply Manual Settings" android:textSize="11sp" android:textColor="#000000" android:backgroundTint="#00F2EA" />
+            <SeekBar
+                android:id="@+id/seekBrightness"
+                android:layout_width="match_parent"
+                android:layout_height="24dp"
+                android:max="100"
+                android:progress="50" />
+
+            <SeekBar
+                android:id="@+id/seekContrast"
+                android:layout_width="match_parent"
+                android:layout_height="24dp"
+                android:max="200"
+                android:progress="110" />
+
+            <SeekBar
+                android:id="@+id/seekSaturation"
+                android:layout_width="match_parent"
+                android:layout_height="24dp"
+                android:max="200"
+                android:progress="120" />
+
+            <Button
+                android:id="@+id/btnApplyAdjust"
+                android:layout_width="match_parent"
+                android:layout_height="34dp"
+                android:backgroundTint="#00F2EA"
+                android:text="✅ Apply Manual Settings"
+                android:textColor="#000000"
+                android:textSize="11sp" />
         </LinearLayout>
 
-        <HorizontalScrollView android:layout_width="match_parent" android:layout_height="58dp" android:background="#08090D" android:scrollbars="none">
-            <LinearLayout android:layout_width="wrap_content" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical" android:paddingHorizontal="8dp">
-                <Button android:id="@+id/toolEdit" android:layout_width="wrap_content" android:layout_height="46dp" android:layout_marginEnd="5dp" android:text="✂️\nEdit" android:textSize="10sp" android:textAllCaps="false" android:textColor="#00F2EA" android:backgroundTint="#141824" />
-                <Button android:id="@+id/toolViralHook" android:layout_width="wrap_content" android:layout_height="46dp" android:layout_marginEnd="5dp" android:text="⚡
-Viral Hook" android:textSize="10sp" android:textAllCaps="false" android:textColor="#FACC15" android:backgroundTint="#141824" />
-                <Button android:id="@+id/toolVoiceDub" android:layout_width="wrap_content" android:layout_height="46dp" android:layout_marginEnd="5dp" android:text="🗣️
-Voice Dub" android:textSize="10sp" android:textAllCaps="false" android:textColor="#FFFFFF" android:backgroundTint="#141824" />
-                <Button android:id="@+id/toolFaceGlow" android:layout_width="wrap_content" android:layout_height="46dp" android:layout_marginEnd="5dp" android:text="💎
-8K Face" android:textSize="10sp" android:textAllCaps="false" android:textColor="#FFFFFF" android:backgroundTint="#141824" />
-                <Button android:id="@+id/toolFilters" android:layout_width="wrap_content" android:layout_height="46dp" android:layout_marginEnd="5dp" android:text="🎨
-Filters" android:textSize="10sp" android:textAllCaps="false" android:textColor="#FFFFFF" android:backgroundTint="#141824" />
-                <Button android:id="@+id/toolAdjust" android:layout_width="wrap_content" android:layout_height="46dp" android:layout_marginEnd="5dp" android:text="🎚️
-Adjust" android:textSize="10sp" android:textAllCaps="false" android:textColor="#FFFFFF" android:backgroundTint="#141824" />
-                <Button android:id="@+id/toolText" android:layout_width="wrap_content" android:layout_height="46dp" android:layout_marginEnd="5dp" android:text="T
-Text" android:textSize="10sp" android:textAllCaps="false" android:textColor="#FFFFFF" android:backgroundTint="#141824" />
-                <Button android:id="@+id/toolAudio" android:layout_width="wrap_content" android:layout_height="46dp" android:layout_marginEnd="5dp" android:text="🎵
-Audio" android:textSize="10sp" android:textAllCaps="false" android:textColor="#FFFFFF" android:backgroundTint="#141824" />
-                <Button android:id="@+id/toolGenMedia" android:layout_width="wrap_content" android:layout_height="46dp" android:layout_marginEnd="5dp" android:text="🤖
-AI Lab" android:textSize="10sp" android:textAllCaps="false" android:textColor="#10B981" android:backgroundTint="#141824" />
-                <Button android:id="@+id/toolBg" android:layout_width="wrap_content" android:layout_height="46dp" android:text="🖼️
-Blur BG" android:textSize="10sp" android:textAllCaps="false" android:textColor="#FFFFFF" android:backgroundTint="#141824" />
+        <!-- BOTTOM HORIZONTAL SCROLLING CAPCUT TOOLS BAR -->
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
+            android:background="#08090D"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="8dp">
+
+                <Button
+                    android:id="@+id/toolEdit"
+                    android:layout_width="wrap_content"
+                    android:layout_height="46dp"
+                    android:layout_marginEnd="5dp"
+                    android:backgroundTint="#141824"
+                    android:text="✂️\nEdit"
+                    android:textAllCaps="false"
+                    android:textColor="#00F2EA"
+                    android:textSize="10sp" />
+
+                <Button
+                    android:id="@+id/toolViralHook"
+                    android:layout_width="wrap_content"
+                    android:layout_height="46dp"
+                    android:layout_marginEnd="5dp"
+                    android:backgroundTint="#141824"
+                    android:text="⚡\nViral Hook"
+                    android:textAllCaps="false"
+                    android:textColor="#FACC15"
+                    android:textSize="10sp" />
+
+                <Button
+                    android:id="@+id/toolVoiceDub"
+                    android:layout_width="wrap_content"
+                    android:layout_height="46dp"
+                    android:layout_marginEnd="5dp"
+                    android:backgroundTint="#141824"
+                    android:text="🗣️\nVoice Dub"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF"
+                    android:textSize="10sp" />
+
+                <Button
+                    android:id="@+id/toolFaceGlow"
+                    android:layout_width="wrap_content"
+                    android:layout_height="46dp"
+                    android:layout_marginEnd="5dp"
+                    android:backgroundTint="#141824"
+                    android:text="💎\n8K Face"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF"
+                    android:textSize="10sp" />
+
+                <Button
+                    android:id="@+id/toolFilters"
+                    android:layout_width="wrap_content"
+                    android:layout_height="46dp"
+                    android:layout_marginEnd="5dp"
+                    android:backgroundTint="#141824"
+                    android:text="🎨\nFilters"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF"
+                    android:textSize="10sp" />
+
+                <Button
+                    android:id="@+id/toolAdjust"
+                    android:layout_width="wrap_content"
+                    android:layout_height="46dp"
+                    android:layout_marginEnd="5dp"
+                    android:backgroundTint="#141824"
+                    android:text="🎚️\nAdjust"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF"
+                    android:textSize="10sp" />
+
+                <Button
+                    android:id="@+id/toolText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="46dp"
+                    android:layout_marginEnd="5dp"
+                    android:backgroundTint="#141824"
+                    android:text="T\nText"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF"
+                    android:textSize="10sp" />
+
+                <Button
+                    android:id="@+id/toolAudio"
+                    android:layout_width="wrap_content"
+                    android:layout_height="46dp"
+                    android:layout_marginEnd="5dp"
+                    android:backgroundTint="#141824"
+                    android:text="🎵\nAudio"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF"
+                    android:textSize="10sp" />
+
+                <Button
+                    android:id="@+id/toolGenMedia"
+                    android:layout_width="wrap_content"
+                    android:layout_height="46dp"
+                    android:layout_marginEnd="5dp"
+                    android:backgroundTint="#141824"
+                    android:text="🤖\nAI Lab"
+                    android:textAllCaps="false"
+                    android:textColor="#10B981"
+                    android:textSize="10sp" />
+
+                <Button
+                    android:id="@+id/toolBg"
+                    android:layout_width="wrap_content"
+                    android:layout_height="46dp"
+                    android:layout_marginEnd="5dp"
+                    android:backgroundTint="#141824"
+                    android:text="🖼️\nBlur BG"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF"
+                    android:textSize="10sp" />
+
+                <Button
+                    android:id="@+id/toolDiscard"
+                    android:layout_width="wrap_content"
+                    android:layout_height="46dp"
+                    android:backgroundTint="#3F1D1D"
+                    android:text="🗑️\nDiscard"
+                    android:textAllCaps="false"
+                    android:textColor="#FCA5A5"
+                    android:textSize="10sp" />
             </LinearLayout>
         </HorizontalScrollView>
     </LinearLayout>
 
-    <LinearLayout android:id="@+id/templatePreviewOverlay" android:layout_width="match_parent" android:layout_height="match_parent"
-        android:orientation="vertical" android:background="#08090D" android:padding="14dp" android:visibility="gone">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="44dp" android:orientation="horizontal" android:gravity="center_vertical">
-            <Button android:id="@+id/btnCloseTplPreview" android:layout_width="40dp" android:layout_height="40dp" android:text="✕" android:textColor="#FFFFFF" android:backgroundTint="#181C28" android:padding="0dp" />
-            <TextView android:id="@+id/tvTplPreviewTitle" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="12dp" android:text="Template Preview" android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold" />
+    <!-- TEMPLATE FULL-SCREEN VERTICAL SWIPE PREVIEW OVERLAY -->
+    <LinearLayout
+        android:id="@+id/templatePreviewOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#08090D"
+        android:orientation="vertical"
+        android:padding="14dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnCloseTplPreview"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:backgroundTint="#181C28"
+                android:padding="0dp"
+                android:text="✕"
+                android:textColor="#FFFFFF" />
+
+            <TextView
+                android:id="@+id/tvTplPreviewTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:text="Template Preview"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <com.google.android.material.card.MaterialCardView
-            android:id="@+id/tplBigStageCard" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginVertical="12dp"
-            app:cardBackgroundColor="#121622" app:cardCornerRadius="24dp" app:strokeColor="#00F2EA" app:strokeWidth="2dp">
-            <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
-                <View android:id="@+id/tplAnimatedBg" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#1E1B4B" />
-                <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical" android:padding="24dp">
-                    <TextView android:id="@+id/tvTplBigIcon" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🎬" android:textSize="64sp" />
-                    <TextView android:id="@+id/tvTplBigName" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:gravity="center" android:text="AI Template" android:textColor="#FFFFFF" android:textSize="22sp" android:textStyle="bold" />
-                    <TextView android:id="@+id/tvTplBigDesc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:gravity="center" android:text="نیچے Use Template دبائیں اور گیلری سے تصویر یا ویڈیو چنیں" android:textColor="#D1D5DB" android:textSize="13sp" />
+            android:id="@+id/tplBigStageCard"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_marginVertical="12dp"
+            app:cardBackgroundColor="#121622"
+            app:cardCornerRadius="24dp"
+            app:strokeColor="#00F2EA"
+            app:strokeWidth="2dp">
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <View
+                    android:id="@+id/tplAnimatedBg"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="#1E1B4B" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="24dp">
+
+                    <TextView
+                        android:id="@+id/tvTplBigIcon"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="🎬"
+                        android:textSize="64sp" />
+
+                    <TextView
+                        android:id="@+id/tvTplBigName"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:gravity="center"
+                        android:text="AI Template"
+                        android:textColor="#FFFFFF"
+                        android:textSize="22sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvTplBigDesc"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:gravity="center"
+                        android:text="Tap 'Use This Template' below and pick your photo or video from gallery"
+                        android:textColor="#D1D5DB"
+                        android:textSize="13sp" />
                 </LinearLayout>
             </FrameLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnUseSelectedTemplate" android:layout_width="match_parent" android:layout_height="56dp"
-            android:text="Use Template (گیلری سے تصویر / ویڈیو چنیں)" android:textSize="15sp" android:textStyle="bold" android:textColor="#08090D"
-            app:backgroundTint="#00F2EA" app:cornerRadius="28dp" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnTplDiscard"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="6dp"
+                android:backgroundTint="#3F1D1D"
+                android:text="Discard / Back"
+                android:textColor="#FCA5A5"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnUseSelectedTemplate"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_weight="2"
+                android:layout_marginStart="6dp"
+                android:text="Use This Template"
+                android:textColor="#08090D"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                app:backgroundTint="#00F2EA"
+                app:cornerRadius="26dp" />
+        </LinearLayout>
     </LinearLayout>
 </LinearLayout>
