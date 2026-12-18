@@ -42,8 +42,19 @@ class MainActivity : AppCompatActivity() {
                 binding.trackVideoLabel.text = "🎞️ ${f.name}"
                 val auto = pendingAutoTpl; pendingAutoTpl = null
                 if (auto != null) { runTpl(auto, "AI Effect"); return@let }
+                binding.liveFilterOverlay.setBackgroundColor(Color.TRANSPARENT)
+                binding.tvActiveEffectBadge.text = "🎬 Original HD • Playing"
+                binding.tvNoProjects.text = "📁 Last Project: ${f.name} (تبدیلیاں محفوظ)"
                 if (isImg) { binding.videoPreview.visibility = View.GONE; binding.imagePreview.visibility = View.VISIBLE; binding.imagePreview.setImageURI(Uri.fromFile(f)) }
-                else { binding.imagePreview.visibility = View.GONE; binding.videoPreview.visibility = View.VISIBLE; binding.videoPreview.setVideoPath(mediaPath); binding.videoPreview.start() }
+                else {
+                    binding.imagePreview.visibility = View.GONE
+                    binding.videoPreview.visibility = View.VISIBLE
+                    binding.videoPreview.setOnPreparedListener { mp -> mp.isLooping = true; mp.start() }
+                    binding.videoPreview.setOnCompletionListener { binding.videoPreview.start() }
+                    binding.videoPreview.setOnClickListener { if (binding.videoPreview.isPlaying) binding.videoPreview.pause() else binding.videoPreview.start() }
+                    binding.videoPreview.setVideoPath(mediaPath)
+                    binding.videoPreview.start()
+                }
             }
         }
     }
@@ -118,11 +129,15 @@ class MainActivity : AppCompatActivity() {
         }
         binding.navEdit.setOnClickListener {
             binding.editTopHeroSection.visibility = View.VISIBLE
+            binding.etSearchTemplate.visibility = View.GONE
+            binding.templateGridContainer.visibility = View.GONE
             binding.navEdit.setTextColor(Color.parseColor("#00F2EA"))
             binding.navTemplates.setTextColor(Color.parseColor("#9CA3AF"))
         }
         binding.navTemplates.setOnClickListener {
             binding.editTopHeroSection.visibility = View.GONE
+            binding.etSearchTemplate.visibility = View.VISIBLE
+            binding.templateGridContainer.visibility = View.VISIBLE
             binding.navEdit.setTextColor(Color.parseColor("#9CA3AF"))
             binding.navTemplates.setTextColor(Color.parseColor("#00F2EA"))
         }
