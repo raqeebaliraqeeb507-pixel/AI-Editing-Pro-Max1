@@ -151,7 +151,7 @@ class MainActivity : AppCompatActivity() {
         binding.navEdit.setOnClickListener { if (mediaPath != null) { binding.homeScreenContainer.visibility = View.GONE; binding.editorScreenContainer.visibility = View.VISIBLE } else pickMedia.launch(arrayOf("video/*", "image/*")) }
         generate100Templates()
         binding.navTemplates.setOnClickListener {
-            generate100Templates() binding.etSearchTemplate.requestFocus() }
+            generate100Templates(); binding.etSearchTemplate.requestFocus() }
         binding.navAiLab.setOnClickListener { openGenerateMenu() }
         binding.navMe.setOnClickListener { openAccountDialog() }
         binding.btnHomeAccount.setOnClickListener { openAccountDialog() }
